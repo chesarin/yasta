@@ -3,5 +3,11 @@
 - **Focus:** User experience for the small merchant (ease of setup, low technical barrier) and seamless integration with Mexican payment infrastructure.
 - **Constraint Focus:** Must respect and potentially integrate with existing national standards, such as those established by Banxico's CODI Cobro Digital Banco ME platform.
 
-## Discovery, Research and Scope Definition
+## Discovery Research Questions
+
+- What is the current trend of cashless payments in Mexico for small and medium size businesses?
+- What are the top 5 challenges of cashless payments in Mexico for small and medium size businesses?
+- What are the top 3 market shifts of cashless payments in Mexico?
+- What are the top 5 industries that will see benefit from market shifts of cashless payments in Mexico?
+  
 
