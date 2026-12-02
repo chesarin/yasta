@@ -28,3 +28,24 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Spec Kit and AI agent tooling (local, not shared)
+.specify/
+.claude/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.kiro/
+.opencode/
+.agents/
+.roo/
+.continue/
+.clinerules
+.github/prompts/
+.github/agents/
+.github/copilot-instructions.md
+.mcp.json
+CLAUDE.md
+AGENTS.md
+GEMINI.md

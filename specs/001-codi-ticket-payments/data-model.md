@@ -139,16 +139,21 @@ A verified Pey payment report after payer bank details have been discarded.
 | amount_centavos | Parsed from the raw amount token |
 | business_day_id | The day that was open when the notice was processed |
 | ticket_id | Set when the QR matches a ticket; empty when it does not |
-| outcome | `applied`, `duplicate`, or `exception` |
-| reason | Empty when applied or duplicate. Otherwise one of `unknown_ticket`, `cancelled_ticket`, `amount_mismatch`, `fee_or_tip`, `already_confirmed`, `not_exact_centavos` |
+| outcome | `applied` or `exception` |
+| reason | Empty when applied. Otherwise one of `unknown_ticket`, `cancelled_ticket`, `day_closed`, `amount_mismatch`, `fee_or_tip`, `already_confirmed` |
 | received_at | When we accepted the notice |
 
 No column for CLABE, bank code, account type, or tracking key.
 
-`duplicate` is a repeat of a `webhook_id` or `transaction_id` we already
-stored. It does not add a second exception and does not change the ticket.
+A repeat of a `webhook_id` or `transaction_id` we already stored is
+recognized through those unique columns and writes nothing. It adds no
+second exception and does not change the ticket.
 
 `applied` is the notice that confirmed the ticket.
+
+`day_closed` is a verified payment for a ticket still awaiting payment whose
+business day is already closed. The ticket and the closed figures do not
+change. The notice belongs to the day that is open when it arrives.
 
 `exception` is listed on that business day's close. It is not part of
 collected or missing.
@@ -218,5 +223,6 @@ daily_close 1──* cashier breakdown
 - Line total and ticket total are products and sums of centavos.
 - A confirmed ticket cannot be cancelled.
 - A second `transaction_id` for an already confirmed ticket is an exception.
+- A payment for an awaiting ticket of a closed day is an exception (`day_closed`).
 - A notice for a cancelled ticket does not return the ticket to confirmed.
 - Close figures are computed only from tickets of that day.

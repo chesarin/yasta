@@ -81,6 +81,7 @@ The cashier made the wrong ticket, or the customer walked away before paying. Th
 - CoDi cannot issue the QR: no ticket is stored, and the cashier can retry the same basket.
 - CoDi cannot confirm an existing ticket, or the cashier retries it: that same ticket stays unconfirmed, and a retry does not create a second ticket.
 - A closed day is viewed after new sales have started: the closed figures stay as they were at close.
+- The customer pays a ticket that was still awaiting payment when its day was closed: the ticket stays missing on the closed day and its figures do not change. The payment appears once on the exception list of the open day, so the owner can see the money arrived.
 
 ## Requirements *(mandatory)*
 
@@ -102,8 +103,8 @@ The cashier made the wrong ticket, or the customer walked away before paying. Th
 - **FR-014**: Close of day MUST show, for the open business day, collected (count and sum of confirmed tickets) and missing (count and sum of tickets that are neither confirmed nor cancelled), for the shop and for each cashier who has at least one ticket that is not cancelled.
 - **FR-015**: Close of day MUST show that collected plus missing equals the sum of all non-cancelled tickets for that day, exact to the centavo.
 - **FR-016**: The system MUST warn the owner, before the close is completed, when any ticket is still awaiting payment, including the count and the missing amount, and MUST still allow the close.
-- **FR-017**: The system MUST store the closed day's collected and missing figures and MUST show those same figures if Close of day is opened again. Later sales MUST belong to the next open day.
-- **FR-018**: The system MUST list, once each, any confirmation that arrives for a cancelled ticket or for a ticket the shop cannot match, MUST show that list on the close for the day it arrived, and MUST NOT include those amounts in collected or missing.
+- **FR-017**: The system MUST store the closed day's collected and missing figures, MUST let the owner list previous closed days and open any of them, and MUST show those same figures if Close of day is opened again. Later sales MUST belong to the next open day.
+- **FR-018**: The system MUST list, once each, any confirmation that arrives for a cancelled ticket, for a ticket whose business day is already closed, or for a ticket the shop cannot match, MUST show that list on the close for the day it arrived, and MUST NOT include those amounts in collected or missing.
 - **FR-019**: When payment cannot be started or confirmation fails, the system MUST tell the cashier what to do next in plain language and MUST NOT show internal error details.
 - **FR-020**: The system MUST NOT ask for or store the customer's name, phone number, or bank account. The customer pays only in their own bank app.
 - **FR-021**: Each ticket MUST record the cashier selected when the ticket was created, the products and quantities, the total, and whether it is awaiting payment, confirmed, or cancelled.
@@ -114,10 +115,10 @@ The cashier made the wrong ticket, or the customer walked away before paying. Th
 - **Cashier**: A predefined person who works the counter. Identified by name only. No password. A cashier is recorded on each ticket they create.
 - **Product**: A predefined item the shop sells, with a name and a price in Mexican pesos exact to the centavo.
 - **Ticket**: One customer order. Belongs to one business day and one cashier. Contains lines of product and quantity. Has one total and one outcome: awaiting payment, confirmed, or cancelled.
-- **Payment confirmation**: The notice from CoDi that a specific ticket was paid, for the ticket total, with no fee. The shop stores the first confirmation as one payment notice and counts it once. A retry of that same delivery is not stored again. A later delivery of the same payment is stored as one duplicate notice and does not change collected money.
+- **Payment confirmation**: The notice from CoDi that a specific ticket was paid, for the ticket total, with no fee. The shop stores the first confirmation as one payment notice and counts it once. A repeat delivery of the same payment (same delivery or same CoDi transaction) is recognized, not stored again, and does not change collected money.
 - **Business day**: The open period of sales that Close of day settles. It starts after the previous close (or when the shop first sells) and ends when Close of day is completed. It is not cut off at midnight.
 - **Daily close**: The saved match for one business day: collected, missing, per-cashier totals, unpaid warning, and any unmatched confirmations.
-- **Unmatched confirmation**: A payment notice that does not belong to an awaiting ticket (cancelled ticket, or no matching ticket). Shown once on the close; it does not rewrite ticket history.
+- **Unmatched confirmation**: A payment notice that does not belong to an awaiting ticket (cancelled ticket, ticket of an already closed day, or no matching ticket). Shown once on the close of the day it arrived; it does not rewrite ticket history.
 
 ## Success Criteria *(mandatory)*
 

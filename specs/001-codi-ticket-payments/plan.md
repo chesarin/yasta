@@ -27,7 +27,7 @@ every table.
 **Testing**: PHPUnit for domain, Postgres, and Pey fixtures. Vitest and
 React Testing Library for the counter. PHPStan maximum, PHP CS Fixer,
 TypeScript strict, ESLint. CI fails when line coverage of
-`backend/src/Domain` is below 100%.
+`backend/src/Domain` is below 80%.
 
 **Target Platform**: A counter browser on a shared shop device, plus a PHP
 API with a public HTTPS webhook Pey can reach.

@@ -33,8 +33,9 @@ Automated tests stub this boundary with fixtures. They do not call
 
 Rules Yasta adds on top of Pey:
 
-- `amount` is the locked ticket total in pesos, derived from centavos, and
-  is greater than zero. Pey would accept 0; we do not send 0.
+- `amount` is the locked ticket total in pesos, derived from centavos and
+  written as an exact two-decimal token (for example `19.99`, never a
+  binary float), and is greater than zero. Pey would accept 0; we do not send 0.
 - `expiration` is 600. Pey allows 0 or a value of at least 360.
 - `numRef` matches `^[0-9]{1,7}$`.
 - `concept` is at most 40 characters.
@@ -98,13 +99,17 @@ Match order:
 1. Load the payment attempt by `codiQrId`.
 2. Require `metadata.externalMetadata.ticketId` to equal that attempt's
    ticket when the field is present. A mismatch is `unknown_ticket`.
-3. Require the parsed centavos to equal the attempt amount. Otherwise
+3. Require the parsed centavos to equal the attempt amount, and the raw
+   amount token to have at most two fractional digits. Otherwise
    `amount_mismatch`.
 4. If the ticket is awaiting payment and its day is open, mark it
    confirmed and store the notice as `applied`.
+4a. If the ticket is awaiting payment but its day is closed, store
+   `exception` / `day_closed`. The ticket stays awaiting payment and the
+   closed figures do not change.
 5. If the ticket is cancelled, store `exception` / `cancelled_ticket`.
-6. If the ticket is already confirmed with this `transactionId`, store
-   `duplicate` and do not change totals.
+6. If this `transactionId` is already stored, write nothing and change no
+   totals.
 7. If the ticket is already confirmed with a different `transactionId`,
    store `exception` / `already_confirmed`.
 8. If no attempt matches, store `exception` / `unknown_ticket`.

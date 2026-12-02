@@ -66,8 +66,8 @@ frontend: npm run lint
    equal to the sum of server prices. A repeated `Idempotency-Key` does
    not create a second ticket.
 3. A signed `codi.qr.payment_received` fixture confirms that ticket once.
-   The same `webhook-id` and the same `transactionId` leave the collected
-   total unchanged.
+   The same `webhook-id` and the same `transactionId` write nothing and
+   leave the collected total unchanged.
 4. A second `transactionId` for an already confirmed ticket is an exception
    and does not increase collected.
 5. A signed notice for a cancelled ticket is one exception and does not
@@ -82,7 +82,12 @@ frontend: npm run lint
     the same snapshot and does not close the next day. A new ticket after
     close belongs to the next day.
 11. Closing a day with no tickets yields zeros.
-12. A ticket cannot be cancelled or confirmed after its day is closed.
+12. A ticket cannot be cancelled or confirmed after its day is closed. A
+    signed payment for an awaiting ticket of a closed day is one
+    `day_closed` exception on the open day and leaves the closed figures
+    unchanged.
+13. The closed-days list returns previous closes newest first and each one
+    reopens with the stored figures.
 
 `npm test` covers the basket (same product increases quantity, empty basket
 cannot be charged) and the pay screen (a realtime update to `confirmed`

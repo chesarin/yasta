@@ -194,3 +194,28 @@ closed.
 Returns the stored snapshot for a closed day, including exceptions that
 were attached to that day before it closed. Collected and missing are the
 stored figures, not a fresh sum. `404` when that day was never closed.
+
+## GET /api/business-days
+
+Lists closed days, newest first, so the owner can reopen a previous close.
+Query `limit` (default 30, maximum 90).
+
+Response `200`:
+
+```json
+{
+  "days": [
+    {
+      "business_day_id": "day-id",
+      "closed_at": "2026-11-23T23:10:00Z",
+      "collected_centavos": 36000,
+      "collected_display": "$360.00",
+      "missing_centavos": 9000,
+      "missing_display": "$90.00"
+    }
+  ]
+}
+```
+
+Each row opens `GET /api/business-days/{id}/close`. The open day is not in
+this list.
