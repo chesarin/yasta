@@ -28,3 +28,9 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+.claude/*
+!.claude/commands/
+.mcp.json
+CLAUDE.local.md
+.env*
