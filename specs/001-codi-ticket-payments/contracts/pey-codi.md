@@ -41,7 +41,11 @@ Rules Yasta adds on top of Pey:
 - `concept` is at most 40 characters.
 - `metadata` contains only `ticketId`. No customer name, phone, or account.
 - `generateImage` is false. The browser encodes `qrString`.
-- `bankAccountId` is omitted.
+- `bankAccountId` is omitted. Pey then pays the CoDi account linked to the API key. Production must use the shop's own key with its CLABE registered in Pey's portal (about 5 business days). The shared test account does not return payments.
+- A QR can be paid more than once until it expires (Pey). Only the first `transactionId` confirms; the rest become `already_confirmed`.
+- Pey sends no expired or rejected event. Yasta derives expiry from `expires_at`. A signed webhook that arrives after `expires_at` is still applied while the ticket is awaiting payment and its day is open.
+- One API key has one webhook URL, so development and production use different keys.
+- Confirm the exact webhook field names (`codiQrId`, `bankAccountId`) against a real $0.01 delivery. They are not in Pey's `openapi.json`.
 
 Response `201`:
 

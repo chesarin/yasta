@@ -118,5 +118,9 @@ Not part of CI. Pey has no test environment.
 3. Confirm the screen updates, the close shows one centavo collected, and
    the database row for the notice has no payer account number.
 
+Before real sales, register the shop's CLABE in Pey's portal and create a
+production key for the shop. The shared test account does not return the
+payments it receives.
+
 Remove the temporary product afterward. Do not use the shop's live key in
 automated tests.
