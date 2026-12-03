@@ -87,7 +87,8 @@ description: "Task list for coffee shop CoDi tickets and daily close"
 - [ ] T031 [P] [US1] Implement the Pey create-QR client in `backend/src/Infrastructure/Pey/PeyCoDiClient.php` and raw amount-token parsing in `backend/src/Infrastructure/Pey/AmountToken.php` per `contracts/pey-codi.md`
 - [ ] T032 [P] [US1] Verify Standard Webhooks signatures against the raw body in `backend/src/Infrastructure/Pey/StandardWebhookVerifier.php`
 - [ ] T033 [US1] Persist shop, ticket, and attempt rows in `backend/src/Infrastructure/Persistence/PostgresShopRepository.php` and `backend/src/Infrastructure/Persistence/PostgresTicketRepository.php`
-- [ ] T034 [US1] Expose `GET /api/shop`, `POST /api/tickets`, `GET /api/tickets/{id}`, and `POST /webhooks/pey` in `backend/src/Infrastructure/Http/ShopAction.php`, `backend/src/Infrastructure/Http/TicketAction.php`, and `backend/src/Infrastructure/Http/WebhookAction.php` per `contracts/counter-api.md`, without logging payer bank fields. Return 200 from `POST /webhooks/pey` only after the ticket update is committed, within the plan's 2-second budget
+- [ ] T034 [US1] Expose `GET /api/shop`, `POST /api/tickets`, and `GET /api/tickets/{id}` in `backend/src/Infrastructure/Http/ShopAction.php` and `backend/src/Infrastructure/Http/TicketAction.php` per `contracts/counter-api.md`, without logging payer bank fields
+- [ ] T034a [US1] Expose `POST /webhooks/pey` in `backend/src/Infrastructure/Http/WebhookAction.php` per `contracts/pey-codi.md`, using T029 and T032, without logging payer bank fields. Return 200 only after the ticket update is committed, within the plan's 2-second budget. Depends on T029, T032, T033, and T034
 - [ ] T035 [P] [US1] Build the Spanish sell screen and basket in `frontend/src/pages/SellPage.tsx`, `frontend/src/components/Basket.tsx`, and routes in `frontend/src/App.tsx`
 - [ ] T036 [P] [US1] Render `qr_string` and the pay screen in `frontend/src/components/QrCode.tsx` and `frontend/src/pages/PayPage.tsx`
 - [ ] T037 [P] [US1] Subscribe to ticket row updates in `frontend/src/realtime/ticketChannel.ts` per `contracts/realtime.md`. Show the paid state from that row update, without polling, within the plan's 2-second budget after the commit
@@ -234,6 +235,30 @@ After Foundational:
 - Developer A: User Story 1
 - Developer B: User Story 2 calculator, repository, and tests (T039, T040, T042, T043)
 - User Story 3 starts only after User Story 1 has landed `TicketAction.php`
+
+---
+
+## Deliverables (incremental)
+
+Each deliverable can be demonstrated on its own and leaves the system usable. Tasks keep their IDs and phases above; this section only groups them for release.
+
+| # | Deliverable | Tasks | Demo | Exit criteria |
+|---|---|---|---|---|
+| D0 | Foundation | T001–T019 | Backend and frontend start, migrations run, seed loads cashiers and products | CI is green (PHPStan, lint, tests) on the empty feature |
+| D1 | Sell and show the QR | T020, T021, T023, T024, T026, T027, T028, T030, T031, T033, T034, T035, T036, T038 | Cashier picks their name, builds a ticket, and sees a QR for the exact total. When Pey fails, no ticket is stored | Listed tests pass with Pey fixtures; one real QR created with a $0.01 product |
+| D2 | Confirmed payment (MVP) | T022, T025, T029, T032, T034a, T037 | A $0.01 payment from a real bank app turns the pay screen to paid within 10 seconds; a repeated webhook counts once | `quickstart.md` sell path and optional live Pey check pass; `backend/src/Domain` line coverage is at least 80% |
+| D3 | Close of day (US2) | T039–T046 | Owner sees collected and missing, gets the unpaid warning, closes the day, and reopens the same figures | Collected plus missing equals non-cancelled tickets, including a 200-ticket day |
+| D4 | Cancel and reissue (US3) | T047–T053 | Cashier cancels an unpaid ticket, replaces an expired QR on the same ticket, and refreshes a payment by hand | A cancelled ticket is in neither collected nor missing |
+| D5 | Hardening | T054–T056 | Spanish copy and error review, CI coverage gate active | CI fails below 80% line coverage of `backend/src/Domain` |
+
+Rules:
+
+- D2 is the MVP. Close of day has nothing to sum before it.
+- D1 and D2 together are Phase 3 (US1). Split only at the checkpoint after T038;
+- After D0, D3 backend work (T039, T040, T042, T043) can run in parallel with D1 and D2, because its tests use seeded tickets.
+- D4 starts after D2 has landed `TicketAction.php`.
+- Start the shop's CLABE registration in Pey's portal when D0 starts. It takes about 5 business days and D2's live check needs the shop's own key. Until then use the shared test account.
+- During D2, confirm the webhook field names `codiQrId` and `bankAccountId` against the first real delivery.
 
 ---
 
