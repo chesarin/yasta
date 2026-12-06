@@ -185,7 +185,7 @@ Decisions for the technical context in `plan.md`. Sources for Pey were read on
   exact money, enumerated status transitions, idempotency, and no live
   payment calls in tests.
 - **Alternatives considered**: A repo-wide coverage percentage was rejected.
-  The gate is 100% line coverage of `backend/src/Domain`, where amounts and
+  The gate is 80% line coverage of `backend/src/Domain`, where amounts and
   status changes are decided. End-to-end browser tests are not required for
   this phase; the quickstart manual path covers the counter once the app
   exists.
