@@ -1,0 +1,9 @@
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+    tmpDir: .phpstan-cache
+    reportUnmatchedIgnoredErrors: true
+    # Empty src/ and tests/ trees are expected until Phase 2.
+    ignoreErrors: []
