@@ -27,11 +27,11 @@ description: "Task list for coffee shop CoDi tickets and daily close"
 
 **Purpose**: PHP API and React counter projects, with checks that fail on warnings
 
-- [ ] T001 Create the plan.md trees `backend/public/`, `backend/src/Domain/`, `backend/src/Application/`, `backend/src/Infrastructure/`, `backend/db/migrations/`, `backend/tests/unit/`, `backend/tests/integration/`, `backend/tests/contract/`, `frontend/src/pages/`, `frontend/src/components/`, `frontend/src/realtime/`, and `frontend/tests/`
-- [ ] T002 Initialize PHP 8.4, Slim 4, PHPUnit, PHPStan, and PHP CS Fixer in `backend/composer.json` with scripts `test`, `test:coverage`, `analyse`, `lint`, and `start`
-- [ ] T003 [P] Initialize Vite, React 19, TypeScript strict, Vitest, React Testing Library, `supabase-js`, and ESLint in `frontend/package.json`, `frontend/tsconfig.json`, and `frontend/eslint.config.js` with scripts `test`, `lint`, and `dev`
-- [ ] T004 [P] Add secret-free examples in `backend/.env.example` (`DATABASE_URL`, `PEY_API_KEY`, `PEY_WEBHOOK_SECRET`, `PEY_BASE_URL`) and `frontend/.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`)
-- [ ] T005 [P] Set PHPStan to the maximum level and the CS Fixer rules in `backend/phpstan.neon` and `backend/.php-cs-fixer.php`
+- [X] T001 Create the plan.md trees `backend/public/`, `backend/src/Domain/`, `backend/src/Application/`, `backend/src/Infrastructure/`, `backend/db/migrations/`, `backend/tests/unit/`, `backend/tests/integration/`, `backend/tests/contract/`, `frontend/src/pages/`, `frontend/src/components/`, `frontend/src/realtime/`, and `frontend/tests/`
+- [X] T002 Initialize PHP 8.4, Slim 4, PHPUnit, PHPStan, and PHP CS Fixer in `backend/composer.json` with scripts `test`, `test:coverage`, `analyse`, `lint`, and `start`
+- [X] T003 [P] Initialize Vite, React 19, TypeScript strict, Vitest, React Testing Library, `supabase-js`, and ESLint in `frontend/package.json`, `frontend/tsconfig.json`, and `frontend/eslint.config.js` with scripts `test`, `lint`, and `dev`
+- [X] T004 [P] Add secret-free examples in `backend/.env.example` (`DATABASE_URL`, `PEY_API_KEY`, `PEY_WEBHOOK_SECRET`, `PEY_BASE_URL`) and `frontend/.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`)
+- [X] T005 [P] Set PHPStan to the maximum level and the CS Fixer rules in `backend/phpstan.neon` and `backend/.php-cs-fixer.php`
 
 ---
 
