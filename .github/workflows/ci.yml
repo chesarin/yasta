@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Yasta (caja y cierre de día) vive en la carpeta yasta/ de este repositorio.
+# No se usa ninguna llave de pey aquí: las pruebas corren con fixtures y no llaman a pey.
+permissions:
+  contents: read
+
+jobs:
+  store-lint:
+    name: Tienda (lint PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - run: find public tools -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Destructive: the tests drop and recreate schema public in this throwaway database.
+      TEST_DATABASE_URL: postgres://postgres:ci@127.0.0.1:5432/postgres
+    defaults:
+      run:
+        working-directory: yasta/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring, curl
+          coverage: pcov
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: composer lint
+      - run: composer analyse
+      # Runs the whole suite with coverage, then fails below 80% line coverage of src/Domain.
+      - run: composer coverage:check
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: yasta/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: yasta/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Every push to main that passes the jobs goes live (Yasta → Railway). Each deploy runs deploy/release.php, which applies migrations.
+  deploy:
+    needs: [store-lint, backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: railway-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: yasta
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes @railway/cli@5.71.0 up --ci --service yasta
+        env:
+          # Railway project token, limited to the production environment of the yasta project.
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
