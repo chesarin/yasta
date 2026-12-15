@@ -1,0 +1,25 @@
+# Entorno local de pruebas.   Uso (desde la raíz del repo):
+#   php tools/setup.php --docker      # genera config.php para Docker (puedes dejar las claves vacías)
+#   docker compose -f docker/docker-compose.yml up -d
+#   docker compose -f docker/docker-compose.yml exec web php app/migrate.php
+#   → abre http://localhost:8080
+services:
+  web:
+    image: php:8.2-apache
+    ports: ["8080:80"]
+    volumes:
+      - ../public:/var/www/html
+      - ../config.php:/var/www/config.php:ro
+    command: >
+      bash -c "docker-php-ext-install pdo_mysql >/dev/null && a2enmod rewrite headers >/dev/null &&
+               sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf &&
+               apache2-foreground"
+    depends_on: [db]
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: tienda
+      MYSQL_USER: tienda
+      MYSQL_PASSWORD: tienda_local
+      MYSQL_ROOT_PASSWORD: root_local
+    ports: ["3307:3306"]

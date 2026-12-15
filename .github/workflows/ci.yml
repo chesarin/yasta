@@ -5,11 +5,22 @@ on:
     branches: [main]
   pull_request:
 
-# No Pey key or webhook secret is used here. Automated tests run on fixtures and make no live Pey calls.
+# Yasta (caja y cierre de día) vive en la carpeta yasta/ de este repositorio.
+# No se usa ninguna llave de pey aquí: las pruebas corren con fixtures y no llaman a pey.
 permissions:
   contents: read
 
 jobs:
+  store-lint:
+    name: Tienda (lint PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - run: find public tools -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
   backend:
     runs-on: ubuntu-latest
     services:
@@ -28,7 +39,7 @@ jobs:
       TEST_DATABASE_URL: postgres://postgres:ci@127.0.0.1:5432/postgres
     defaults:
       run:
-        working-directory: backend
+        working-directory: yasta/backend
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -46,27 +57,30 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: yasta/frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: yasta/frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
 
-  # Every push to main that passes both jobs goes live. Each deploy runs deploy/release.php, which applies migrations.
+  # Every push to main that passes the jobs goes live (Yasta → Railway). Each deploy runs deploy/release.php, which applies migrations.
   deploy:
-    needs: [backend, frontend]
+    needs: [store-lint, backend, frontend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
       group: railway-production
       cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: yasta
     steps:
       - uses: actions/checkout@v4
       - run: npx --yes @railway/cli@5.71.0 up --ci --service yasta
