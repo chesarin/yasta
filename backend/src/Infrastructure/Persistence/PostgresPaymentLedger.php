@@ -77,7 +77,7 @@ final readonly class PostgresPaymentLedger implements PaymentLedger
 
     private function isOpen(string $businessDayId): bool
     {
-        return true === Db::scalar($this->pdo, "SELECT status = 'open' FROM business_day WHERE id = ?", [$businessDayId]);
+        return true === Db::scalar($this->pdo, "SELECT status = 'open' FROM business_day WHERE id = ? FOR SHARE", [$businessDayId]);
     }
 
     /** The notice belongs to the day that is open now, whatever day the ticket was on. */

@@ -48,6 +48,9 @@ export function SellPage() {
   return (
     <main>
       <h1>{shop.shop.display_name}</h1>
+      <p>
+        <a href="#/cierre">Cierre del día</a>
+      </p>
       <label>
         Cajero
         <select value={cashierId} onChange={(e) => setCashierId(e.target.value)}>

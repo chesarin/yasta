@@ -73,4 +73,19 @@ final class Http
 
         return is_string($v) ? $v : throw new \UnexpectedValueException("{$path} is not a string");
     }
+
+    public static function int(mixed $data, string $path): int
+    {
+        $v = self::at($data, $path);
+
+        return is_int($v) ? $v : throw new \UnexpectedValueException("{$path} is not an int");
+    }
+
+    /** @return list<mixed> */
+    public static function list(mixed $data, string $path): array
+    {
+        $v = self::at($data, $path);
+
+        return is_array($v) ? array_values($v) : throw new \UnexpectedValueException("{$path} is not a list");
+    }
 }

@@ -32,6 +32,10 @@ final class App
             $app->post('/api/tickets', [$services->tickets, 'create']);
             $app->get('/api/tickets/{id}', [$services->tickets, 'show']);
             $app->post('/webhooks/pey', $services->webhook);
+            $app->get('/api/business-day', [$services->businessDays, 'current']);
+            $app->post('/api/business-day/close', [$services->businessDays, 'close']);
+            $app->get('/api/business-days', [$services->businessDays, 'list']);
+            $app->get('/api/business-days/{id}/close', [$services->businessDays, 'stored']);
         }
 
         return $app;

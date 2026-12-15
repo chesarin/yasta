@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Yasta\Infrastructure\Http;
 
 use PDO;
+use Yasta\Application\CloseBusinessDay;
 use Yasta\Application\CreateTicket;
 use Yasta\Application\GetShop;
 use Yasta\Application\GetTicket;
 use Yasta\Application\Port\PaymentGateway;
+use Yasta\Application\PreviewBusinessDay;
 use Yasta\Application\ProcessPeyWebhook;
 use Yasta\Domain\Clock;
 use Yasta\Domain\SystemClock;
 use Yasta\Infrastructure\Persistence\Connection;
+use Yasta\Infrastructure\Persistence\PostgresBusinessDayRepository;
 use Yasta\Infrastructure\Persistence\PostgresPaymentLedger;
 use Yasta\Infrastructure\Persistence\PostgresShopRepository;
 use Yasta\Infrastructure\Persistence\PostgresTicketRepository;
@@ -27,12 +30,15 @@ final readonly class Services
         public ShopAction $shop,
         public TicketAction $tickets,
         public WebhookAction $webhook,
+        public BusinessDayAction $businessDays,
     ) {}
 
     public static function build(PDO $pdo, PaymentGateway $gateway, Clock $clock, string $webhookSecret): self
     {
         $catalog = new PostgresShopRepository($pdo);
         $tickets = new PostgresTicketRepository($pdo);
+        $days = new PostgresBusinessDayRepository($pdo);
+        $preview = new PreviewBusinessDay($days);
 
         return new self(
             new ShopAction(new GetShop($catalog)),
@@ -41,6 +47,7 @@ final readonly class Services
                 new StandardWebhookVerifier($webhookSecret, $clock),
                 new ProcessPeyWebhook(new PostgresPaymentLedger($pdo, $tickets), $clock),
             ),
+            new BusinessDayAction($preview, new CloseBusinessDay($days, $preview, $clock)),
         );
     }
 

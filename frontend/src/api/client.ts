@@ -81,3 +81,59 @@ export function createTicket(cashierId: string, lines: ChargeLine[], idempotency
 export function getTicket(id: string): Promise<TicketView> {
   return request<TicketView>(`/api/tickets/${encodeURIComponent(id)}`);
 }
+
+export interface CashierDay {
+  cashier_name: string;
+  collected_count: number;
+  collected_centavos: number;
+  missing_count: number;
+  missing_centavos: number;
+}
+export interface DayException {
+  num_ref: string | null;
+  amount_centavos: number;
+  amount_display: string;
+  reason: string;
+  message: string;
+}
+export interface DaySnapshot {
+  business_day_id: string;
+  status: 'open' | 'closed';
+  collected_count: number;
+  collected_centavos: number;
+  collected_display: string;
+  missing_count: number;
+  missing_centavos: number;
+  missing_display: string;
+  balanced: boolean;
+  cashiers: CashierDay[];
+  exceptions: DayException[];
+}
+export interface ClosedDayRow {
+  business_day_id: string;
+  closed_at: string;
+  collected_centavos: number;
+  collected_display: string;
+  missing_centavos: number;
+  missing_display: string;
+}
+
+export function getBusinessDay(): Promise<DaySnapshot> {
+  return request<DaySnapshot>('/api/business-day');
+}
+
+export function closeBusinessDay(businessDayId: string): Promise<DaySnapshot> {
+  return request<DaySnapshot>('/api/business-day/close', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ business_day_id: businessDayId }),
+  });
+}
+
+export function listClosedDays(): Promise<{ days: ClosedDayRow[] }> {
+  return request<{ days: ClosedDayRow[] }>('/api/business-days');
+}
+
+export function getClose(businessDayId: string): Promise<DaySnapshot> {
+  return request<DaySnapshot>(`/api/business-days/${encodeURIComponent(businessDayId)}/close`);
+}
