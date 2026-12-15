@@ -58,3 +58,18 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Every push to main that passes both jobs goes live. Each deploy runs deploy/release.php, which applies migrations.
+  deploy:
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: railway-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes @railway/cli@5.71.0 up --ci --service yasta
+        env:
+          # Railway project token, limited to the production environment of the yasta project.
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
