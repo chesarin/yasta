@@ -1,4 +1,39 @@
 # yasta (El Cobro Se Confirma al Instante)
+
+## Descripción del proyecto
+
+Yasta es una aplicación de cobro sin efectivo para cafeterías micro, pequeñas y medianas en México. En el mostrador, el cajero arma un ticket con los productos del cliente y Yasta genera un QR de [CoDi](https://www.banxico.org.mx/sistemas-de-pago/codi-cobro-digital-banco-me.html) (Cobro Digital de Banxico) por el total exacto. El cliente paga desde la app de su banco, sin comisiones para el negocio ni para el cliente, y el cajero ve el ticket confirmado en segundos.
+
+Al terminar el servicio, el dueño hace el **cierre del día**: Yasta le muestra cuánto dinero confirmó CoDi (cobrado) y cuánto falta por tickets que nunca se pagaron (faltante), por negocio y por cajero, cuadrado al centavo.
+
+### Funcionalidades de esta primera fase
+
+- **Venta con QR CoDi:** el cajero elige su nombre de una lista predefinida (sin login), agrega productos del catálogo y presenta el QR. El total queda fijo en cuanto se muestra el QR.
+- **Confirmación por webhook:** el pago se confirma cuando el proveedor ([Pey](https://pey.mx)) notifica a Yasta. Cada pago se cuenta una sola vez, aunque la notificación llegue repetida.
+- **Cancelar y reemitir:** un ticket sin pagar se puede cancelar para que no cuente como faltante. Si el QR expira, se emite uno nuevo para el mismo ticket.
+- **Cierre del día:** muestra cobrado y faltante, avisa si hay tickets pendientes y guarda el cierre para consultarlo después sin que cambien las cifras. Los pagos que no corresponden a un ticket pendiente aparecen en una lista de excepciones.
+- **Privacidad del cliente:** Yasta no pide ni guarda nombre, teléfono ni cuenta bancaria del cliente.
+
+Fuera de alcance por ahora: varios negocios, inicio de sesión, efectivo, tarjetas, propinas, descuentos, pagos parciales y reembolsos.
+
+### Arquitectura
+
+| Parte | Tecnología |
+| --- | --- |
+| API (`backend/`) | PHP 8.4, Slim 4, PDO |
+| Mostrador (`frontend/`) | React 19, TypeScript 5, Vite |
+| Base de datos | PostgreSQL en Supabase (montos en centavos enteros) |
+| Tiempo real | Supabase Realtime |
+| Pagos | CoDi a través de la API de Pey |
+
+La API en PHP es la única que escribe en la base de datos y la única que habla con Pey. El mostrador en React muestra el QR y recibe la confirmación del pago por Supabase Realtime. La interfaz del mostrador está en español.
+
+### Documentación
+
+La especificación, el plan técnico, el modelo de datos, los contratos y la guía para levantar el proyecto y correr las pruebas están en [`specs/001-codi-ticket-payments/`](specs/001-codi-ticket-payments/). Para empezar, consulta [`quickstart.md`](specs/001-codi-ticket-payments/quickstart.md).
+
+## Contexto del producto
+
 - **Objective:** Deliver a functional MVP platform enabling SMEs to accept and process cashless payments reliably within four weeks.
 - **Focus:** User experience for the small merchant (ease of setup, low technical barrier, very low cost) and seamless integration with Mexican payment infrastructure.
 - **Constraint Focus:** Must respect and potentially integrate with existing national standards, such as those established by Banxico's CODI Cobro Digital Banco ME platform.
