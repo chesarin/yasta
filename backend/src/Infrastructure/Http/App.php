@@ -31,6 +31,9 @@ final class App
             $app->get('/api/shop', $services->shop);
             $app->post('/api/tickets', [$services->tickets, 'create']);
             $app->get('/api/tickets/{id}', [$services->tickets, 'show']);
+            $app->post('/api/tickets/{id}/cancel', [$services->tickets, 'cancel']);
+            $app->post('/api/tickets/{id}/payment-code', [$services->tickets, 'paymentCode']);
+            $app->post('/api/tickets/{id}/refresh-payment', [$services->tickets, 'refreshPayment']);
             $app->post('/webhooks/pey', $services->webhook);
             $app->get('/api/business-day', [$services->businessDays, 'current']);
             $app->post('/api/business-day/close', [$services->businessDays, 'close']);

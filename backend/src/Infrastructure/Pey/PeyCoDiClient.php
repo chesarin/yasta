@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yasta\Infrastructure\Pey;
 
 use InvalidArgumentException;
+use Yasta\Application\PaidTransaction;
 use Yasta\Application\PaymentGatewayException;
 use Yasta\Application\Port\PaymentGateway;
 use Yasta\Domain\Money\Centavos;
@@ -47,5 +48,50 @@ final readonly class PeyCoDiClient implements PaymentGateway
         }
 
         return new QrCode($data['id'], $data['qrString']);
+    }
+
+    public function paidTransactions(string $codiQrId): array
+    {
+        $response = $this->http->request('GET', rtrim($this->baseUrl, '/') . '/transaction/codi/qr/' . rawurlencode($codiQrId), [
+            'Authorization' => 'Bearer ' . $this->apiKey,
+        ], null);
+        if ($response->status < 200 || $response->status >= 300) {
+            throw new PaymentGatewayException('Pey QR lookup failed with HTTP ' . $response->status);
+        }
+        // Money tokens become strings before decoding so they never pass through a float.
+        $exact = preg_replace('/("(?:amount|fee|tip|applicationFee)"\s*:\s*)(-?\d+(?:\.\d+)?)(?![\d.eE])/', '$1"$2"', $response->body);
+        $data = json_decode($exact ?? '', true);
+        if (!is_array($data) || !is_array($data['items'] ?? null)) {
+            throw new PaymentGatewayException('Pey QR lookup returned an unexpected body.');
+        }
+
+        $out = [];
+        foreach ($data['items'] as $item) {
+            if (!is_array($item) || 'PAID' !== ($item['status'] ?? null) || 'CODI' !== ($item['paymentMethod'] ?? null) || !is_string($item['id'] ?? null)) {
+                continue;
+            }
+            $breakdown = is_array($item['amountBreakdown'] ?? null) ? $item['amountBreakdown'] : [];
+            $out[] = new PaidTransaction(
+                $item['id'],
+                is_string($item['amount'] ?? null) ? AmountToken::toCentavos($item['amount']) : null,
+                is_string($item['currency'] ?? null) ? $item['currency'] : '',
+                self::nonZero($breakdown['fee'] ?? null) || self::nonZero($breakdown['tip'] ?? null) || self::nonZero($item['applicationFee'] ?? null),
+            );
+        }
+
+        return $out;
+    }
+
+    private static function nonZero(mixed $token): bool
+    {
+        if (null === $token) {
+            return false;
+        }
+        if (!is_string($token)) {
+            return true;
+        }
+        $cents = AmountToken::toCentavos($token);
+
+        return null === $cents || $cents->value() > 0;
     }
 }

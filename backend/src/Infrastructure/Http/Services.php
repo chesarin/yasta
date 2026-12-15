@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Yasta\Infrastructure\Http;
 
 use PDO;
+use Yasta\Application\CancelTicket;
 use Yasta\Application\CloseBusinessDay;
 use Yasta\Application\CreateTicket;
 use Yasta\Application\GetShop;
 use Yasta\Application\GetTicket;
+use Yasta\Application\IssuePaymentCode;
 use Yasta\Application\Port\PaymentGateway;
 use Yasta\Application\PreviewBusinessDay;
 use Yasta\Application\ProcessPeyWebhook;
+use Yasta\Application\RefreshPayment;
 use Yasta\Domain\Clock;
 use Yasta\Domain\SystemClock;
 use Yasta\Infrastructure\Persistence\Connection;
@@ -37,15 +40,23 @@ final readonly class Services
     {
         $catalog = new PostgresShopRepository($pdo);
         $tickets = new PostgresTicketRepository($pdo);
+        $ledger = new PostgresPaymentLedger($pdo, $tickets);
+        $ids = new RandomIds();
         $days = new PostgresBusinessDayRepository($pdo);
         $preview = new PreviewBusinessDay($days);
 
         return new self(
             new ShopAction(new GetShop($catalog)),
-            new TicketAction(new CreateTicket($catalog, $tickets, $gateway, new RandomIds(), $clock), new GetTicket($tickets)),
+            new TicketAction(
+                new CreateTicket($catalog, $tickets, $gateway, $ids, $clock),
+                new GetTicket($tickets),
+                new CancelTicket($tickets, $clock),
+                new IssuePaymentCode($catalog, $tickets, $gateway, $ids, $clock),
+                new RefreshPayment($tickets, $gateway, $ledger, $clock),
+            ),
             new WebhookAction(
                 new StandardWebhookVerifier($webhookSecret, $clock),
-                new ProcessPeyWebhook(new PostgresPaymentLedger($pdo, $tickets), $clock),
+                new ProcessPeyWebhook($ledger, $clock),
             ),
             new BusinessDayAction($preview, new CloseBusinessDay($days, $preview, $clock)),
         );

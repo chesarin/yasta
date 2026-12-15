@@ -25,6 +25,9 @@ final class ApplyPayment
         if (null !== $report->metadataTicketId && $report->metadataTicketId !== $attempt->ticketId) {
             return $this->exception(Reason::UnknownTicket, null, $amount);
         }
+        if ($report->hasFeeOrTip) {
+            return $this->exception(Reason::FeeOrTip, $ticket->id, $amount);
+        }
         if (null === $report->amount || !$report->amount->equals($attempt->amount)) {
             return $this->exception(Reason::AmountMismatch, $ticket->id, $amount);
         }

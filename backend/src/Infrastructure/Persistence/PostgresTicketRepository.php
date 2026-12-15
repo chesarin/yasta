@@ -9,6 +9,8 @@ use PDO;
 use PDOException;
 use Yasta\Application\DuplicateIdempotencyKey;
 use Yasta\Application\Port\TicketStore;
+use Yasta\Domain\CounterException;
+use Yasta\Domain\CounterMessage;
 use Yasta\Domain\Money\Centavos;
 use Yasta\Domain\Ticket\PaymentAttempt;
 use Yasta\Domain\Ticket\Ticket;
@@ -121,5 +123,83 @@ final readonly class PostgresTicketRepository implements TicketStore
             $r->time('expires_at'),
             $r->time('created_at'),
         );
+    }
+
+    public function isDayOpen(string $businessDayId): bool
+    {
+        return true === Db::scalar($this->pdo, "SELECT status = 'open' FROM business_day WHERE id = ?", [$businessDayId]);
+    }
+
+    public function cancel(Ticket $cancelled): void
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $this->requireAwaitingOnOpenDay($cancelled->id, $cancelled->businessDayId);
+            Db::run($this->pdo, "UPDATE ticket SET status = 'cancelled', cancelled_at = ? WHERE id = ?", [($cancelled->cancelledAt ?? new DateTimeImmutable())->format(self::TIME), $cancelled->id]);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function addAttempt(PaymentAttempt $attempt, string $idempotencyKey): void
+    {
+        $ticket = $this->find($attempt->ticketId) ?? throw new CounterException(CounterMessage::NotFound);
+        $this->pdo->beginTransaction();
+        try {
+            $this->requireAwaitingOnOpenDay($ticket->id, $ticket->businessDayId);
+            Db::run(
+                $this->pdo,
+                'INSERT INTO payment_attempt (id, ticket_id, codi_qr_id, num_ref, qr_string, amount_centavos, expires_at, created_at, idempotency_key) VALUES (?,?,?,?,?,?,?,?,?)',
+                [$attempt->id, $attempt->ticketId, $attempt->codiQrId, $attempt->numRef, $attempt->qrString, $attempt->amount->value(), $attempt->expiresAt->format(self::TIME), $attempt->createdAt->format(self::TIME), $idempotencyKey]
+            );
+            $this->pdo->commit();
+        } catch (PDOException $e) {
+            $this->pdo->rollBack();
+            if ('23505' === $e->getCode() && str_contains($e->getMessage(), 'idempotency_key')) {
+                throw new DuplicateIdempotencyKey('Idempotency key already used.', 0, $e);
+            }
+            throw $e;
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function findAttemptByKey(string $ticketId, string $idempotencyKey): ?PaymentAttempt
+    {
+        $r = Db::one($this->pdo, 'SELECT * FROM payment_attempt WHERE ticket_id = ? AND idempotency_key = ?', [$ticketId, $idempotencyKey]);
+
+        return null === $r ? null : self::attempt($r);
+    }
+
+    public function attempts(string $ticketId): array
+    {
+        $out = [];
+        foreach (Db::rows($this->pdo, 'SELECT * FROM payment_attempt WHERE ticket_id = ? ORDER BY created_at, id', [$ticketId]) as $r) {
+            $out[] = self::attempt($r);
+        }
+
+        return $out;
+    }
+
+    /** Locks the day (shared) and the ticket, then refuses unless it is still awaiting payment on an open day. */
+    private function requireAwaitingOnOpenDay(string $ticketId, string $businessDayId): void
+    {
+        if (true !== Db::scalar($this->pdo, "SELECT status = 'open' FROM business_day WHERE id = ? FOR SHARE", [$businessDayId])) {
+            throw new CounterException(CounterMessage::DayClosed);
+        }
+        $status = Db::scalar($this->pdo, 'SELECT status FROM ticket WHERE id = ? FOR UPDATE', [$ticketId]);
+        if ('confirmed' === $status) {
+            throw new CounterException(CounterMessage::TicketAlreadyConfirmed);
+        }
+        if ('awaiting_payment' !== $status) {
+            throw new CounterException(CounterMessage::TicketNotAwaiting);
+        }
     }
 }

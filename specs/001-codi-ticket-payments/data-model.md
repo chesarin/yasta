@@ -120,6 +120,7 @@ the cashier replaces an expired code. Attempts are not deleted.
 | amount_centavos | Must equal the ticket total |
 | expires_at | Creation time plus 600 seconds |
 | created_at | When Pey returned the code |
+| idempotency_key | Set only on a replacement code. Unique. A repeat of the request returns this attempt. Empty on the first attempt, which uses the ticket's key |
 
 The latest attempt is the one the pay screen shows. An earlier attempt can
 still be paid. The first payment that passes the confirmation rules

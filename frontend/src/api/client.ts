@@ -78,6 +78,21 @@ export function createTicket(cashierId: string, lines: ChargeLine[], idempotency
   });
 }
 
+export function cancelTicket(id: string): Promise<TicketView> {
+  return request<TicketView>(`/api/tickets/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+}
+
+export function newPaymentCode(id: string, idempotencyKey: string): Promise<{ payment: NonNullable<TicketView['payment']> }> {
+  return request(`/api/tickets/${encodeURIComponent(id)}/payment-code`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export function refreshPayment(id: string): Promise<TicketView> {
+  return request<TicketView>(`/api/tickets/${encodeURIComponent(id)}/refresh-payment`, { method: 'POST' });
+}
+
 export function getTicket(id: string): Promise<TicketView> {
   return request<TicketView>(`/api/tickets/${encodeURIComponent(id)}`);
 }

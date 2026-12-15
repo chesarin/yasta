@@ -18,5 +18,6 @@ final readonly class PaymentReport
         public ?Centavos $amount,
         public ?string $metadataTicketId,
         public DateTimeImmutable $receivedAt,
+        public bool $hasFeeOrTip = false,
     ) {}
 }

@@ -11,3 +11,4 @@ button, select, input, .button { font: inherit; min-height: 48px; border-radius:
 .charge:disabled { background: #d6d3d1; border-color: #d6d3d1; color: #57534e; }
 [role='alert'] { color: #b91c1c; font-weight: 600; }
 .pay, .paid { text-align: center; }
+.actions { display: grid; gap: .5rem; margin-top: 1rem; }

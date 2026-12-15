@@ -15,6 +15,9 @@ final class InMemoryTicketStore implements TicketStore
     public array $tickets = [];
     /** @var array<string, list<PaymentAttempt>> */
     public array $attempts = [];
+    public bool $dayOpen = true;
+    /** @var array<string, PaymentAttempt> */
+    public array $attemptKeys = [];
 
     public function findByKey(string $idempotencyKey): ?Ticket
     {
@@ -56,5 +59,31 @@ final class InMemoryTicketStore implements TicketStore
         }
 
         return false;
+    }
+
+    public function isDayOpen(string $businessDayId): bool
+    {
+        return $this->dayOpen;
+    }
+
+    public function cancel(Ticket $cancelled): void
+    {
+        $this->tickets[$cancelled->id] = $cancelled;
+    }
+
+    public function addAttempt(PaymentAttempt $attempt, string $idempotencyKey): void
+    {
+        $this->attempts[$attempt->ticketId][] = $attempt;
+        $this->attemptKeys[$attempt->ticketId . '|' . $idempotencyKey] = $attempt;
+    }
+
+    public function findAttemptByKey(string $ticketId, string $idempotencyKey): ?PaymentAttempt
+    {
+        return $this->attemptKeys[$ticketId . '|' . $idempotencyKey] ?? null;
+    }
+
+    public function attempts(string $ticketId): array
+    {
+        return $this->attempts[$ticketId] ?? [];
     }
 }

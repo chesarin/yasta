@@ -130,16 +130,16 @@ description: "Task list for coffee shop CoDi tickets and daily close"
 
 ### Tests for User Story 3
 
-- [ ] T047 [P] [US3] Write a failing unit test that a confirmed ticket cannot be cancelled and a payment for a cancelled ticket is one exception in `backend/tests/unit/CancelTicketTest.php`
-- [ ] T048 [P] [US3] Write a failing integration test for cancel, a replacement QR on the same ticket, and refresh-payment applying a `PAID` fixture with a zero fee, a `PAID` fixture with a fee (`fee_or_tip`, not confirmed), and cancelling a ticket on a closed day (refused), in `backend/tests/integration/CancelAndReissueTest.php`
+- [X] T047 [P] [US3] Write a failing unit test that a confirmed ticket cannot be cancelled and a payment for a cancelled ticket is one exception in `backend/tests/unit/CancelTicketTest.php`
+- [X] T048 [P] [US3] Write a failing integration test for cancel, a replacement QR on the same ticket, and refresh-payment applying a `PAID` fixture with a zero fee, a `PAID` fixture with a fee (`fee_or_tip`, not confirmed), and cancelling a ticket on a closed day (refused), in `backend/tests/integration/CancelAndReissueTest.php`
 
 ### Implementation for User Story 3
 
-- [ ] T049 [US3] Implement cancel in `backend/src/Application/CancelTicket.php` using data-model.md `Ticket.status` and data-model.md `Ticket.cancelled_at`, refusing a confirmed ticket and a ticket on a closed day
-- [ ] T050 [US3] Implement a new attempt on the same ticket in `backend/src/Application/IssuePaymentCode.php` using data-model.md `PaymentAttempt.amount_centavos` and data-model.md `PaymentAttempt.expires_at` without inserting a second ticket
-- [ ] T051 [US3] Implement refresh in `backend/src/Application/RefreshPayment.php` by reading Pey `GET /transaction/codi/qr/{id}` and applying data-model.md `PaymentNotice.reason` value `fee_or_tip` when a fee or tip is present
-- [ ] T052 [US3] Add `POST /api/tickets/{id}/cancel`, `POST /api/tickets/{id}/payment-code`, and `POST /api/tickets/{id}/refresh-payment` in `backend/src/Infrastructure/Http/TicketAction.php` per `contracts/counter-api.md`
-- [ ] T053 [US3] Add cancel, a new QR, and "Revisar pago" on `frontend/src/pages/PayPage.tsx`
+- [X] T049 [US3] Implement cancel in `backend/src/Application/CancelTicket.php` using data-model.md `Ticket.status` and data-model.md `Ticket.cancelled_at`, refusing a confirmed ticket and a ticket on a closed day
+- [X] T050 [US3] Implement a new attempt on the same ticket in `backend/src/Application/IssuePaymentCode.php` using data-model.md `PaymentAttempt.amount_centavos` and data-model.md `PaymentAttempt.expires_at` without inserting a second ticket
+- [X] T051 [US3] Implement refresh in `backend/src/Application/RefreshPayment.php` by reading Pey `GET /transaction/codi/qr/{id}` and applying data-model.md `PaymentNotice.reason` value `fee_or_tip` when a fee or tip is present
+- [X] T052 [US3] Add `POST /api/tickets/{id}/cancel`, `POST /api/tickets/{id}/payment-code`, and `POST /api/tickets/{id}/refresh-payment` in `backend/src/Infrastructure/Http/TicketAction.php` per `contracts/counter-api.md`
+- [X] T053 [US3] Add cancel, a new QR, and "Revisar pago" on `frontend/src/pages/PayPage.tsx`
 
 **Checkpoint**: All three stories work on their own.
 
