@@ -39,6 +39,11 @@ final readonly class Centavos
         return $this->value;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->value === $other->value;
+    }
+
     public function add(self $other): self
     {
         return new self($this->value + $other->value);

@@ -12,7 +12,7 @@ use Slim\Factory\AppFactory;
 final class App
 {
     /** @return SlimApp<\Psr\Container\ContainerInterface|null> */
-    public static function create(): SlimApp
+    public static function create(?Services $services = null): SlimApp
     {
         $app = AppFactory::create();
         $app->addBodyParsingMiddleware();
@@ -26,6 +26,13 @@ final class App
 
             return $response->withHeader('Content-Type', 'application/json');
         });
+
+        if (null !== $services) {
+            $app->get('/api/shop', $services->shop);
+            $app->post('/api/tickets', [$services->tickets, 'create']);
+            $app->get('/api/tickets/{id}', [$services->tickets, 'show']);
+            $app->post('/webhooks/pey', $services->webhook);
+        }
 
         return $app;
     }

@@ -23,6 +23,8 @@ enum CounterMessage: string
     case PaymentCheckFailed = 'payment_check_failed';
     case NotFound = 'not_found';
     case InvalidRequest = 'invalid_request';
+    case MalformedWebhook = 'malformed_webhook';
+    case InvalidSignature = 'invalid_signature';
     case Internal = 'internal_error';
 
     public function httpStatus(): int
@@ -33,7 +35,8 @@ enum CounterMessage: string
             self::PaymentUnavailable, self::PaymentCheckFailed => 503,
             self::ShopNotReady, self::IdempotencyConflict, self::TicketNotAwaiting,
             self::TicketAlreadyConfirmed, self::DayClosed, self::DayNotOpen => 409,
-            self::IdempotencyKeyRequired => 400,
+            self::IdempotencyKeyRequired, self::MalformedWebhook => 400,
+            self::InvalidSignature => 401,
             self::Internal => 500,
         };
     }
@@ -57,6 +60,8 @@ enum CounterMessage: string
             self::PaymentCheckFailed => 'No pudimos revisar el pago. Espera un momento e inténtalo de nuevo.',
             self::NotFound => 'No encontramos lo que buscas. Revisa el enlace o vuelve al inicio.',
             self::InvalidRequest => 'La solicitud no es válida. Revisa los datos e inténtalo de nuevo.',
+            self::MalformedWebhook => 'El aviso de pago no tiene el formato esperado.',
+            self::InvalidSignature => 'La firma del aviso no es válida.',
             self::Internal => 'Algo salió mal. Inténtalo de nuevo en un momento.',
         };
     }

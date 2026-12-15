@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yasta\Infrastructure\Http;
+
+use PDO;
+use Yasta\Application\CreateTicket;
+use Yasta\Application\GetShop;
+use Yasta\Application\GetTicket;
+use Yasta\Application\Port\PaymentGateway;
+use Yasta\Application\ProcessPeyWebhook;
+use Yasta\Domain\Clock;
+use Yasta\Domain\SystemClock;
+use Yasta\Infrastructure\Persistence\Connection;
+use Yasta\Infrastructure\Persistence\PostgresPaymentLedger;
+use Yasta\Infrastructure\Persistence\PostgresShopRepository;
+use Yasta\Infrastructure\Persistence\PostgresTicketRepository;
+use Yasta\Infrastructure\Pey\CurlTransport;
+use Yasta\Infrastructure\Pey\PeyCoDiClient;
+use Yasta\Infrastructure\Pey\StandardWebhookVerifier;
+use Yasta\Infrastructure\RandomIds;
+
+final readonly class Services
+{
+    public function __construct(
+        public ShopAction $shop,
+        public TicketAction $tickets,
+        public WebhookAction $webhook,
+    ) {}
+
+    public static function build(PDO $pdo, PaymentGateway $gateway, Clock $clock, string $webhookSecret): self
+    {
+        $catalog = new PostgresShopRepository($pdo);
+        $tickets = new PostgresTicketRepository($pdo);
+
+        return new self(
+            new ShopAction(new GetShop($catalog)),
+            new TicketAction(new CreateTicket($catalog, $tickets, $gateway, new RandomIds(), $clock), new GetTicket($tickets)),
+            new WebhookAction(
+                new StandardWebhookVerifier($webhookSecret, $clock),
+                new ProcessPeyWebhook(new PostgresPaymentLedger($pdo, $tickets), $clock),
+            ),
+        );
+    }
+
+    public static function fromEnv(): self
+    {
+        $gateway = new PeyCoDiClient(new CurlTransport(), (string) getenv('PEY_BASE_URL') ?: 'https://api.pey.mx', (string) getenv('PEY_API_KEY'));
+
+        return self::build(Connection::fromEnv(), $gateway, new SystemClock(), (string) getenv('PEY_WEBHOOK_SECRET'));
+    }
+}
