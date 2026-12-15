@@ -63,7 +63,7 @@ final readonly class PostgresTicketRepository implements TicketStore
 
     public function latestAttempt(string $ticketId): ?PaymentAttempt
     {
-        $r = Db::one($this->pdo, 'SELECT * FROM payment_attempt WHERE ticket_id = ? ORDER BY created_at DESC, id LIMIT 1', [$ticketId]);
+        $r = Db::one($this->pdo, 'SELECT * FROM payment_attempt WHERE ticket_id = ? ORDER BY seq DESC LIMIT 1', [$ticketId]);
 
         return null === $r ? null : self::attempt($r);
     }
@@ -181,7 +181,7 @@ final readonly class PostgresTicketRepository implements TicketStore
     public function attempts(string $ticketId): array
     {
         $out = [];
-        foreach (Db::rows($this->pdo, 'SELECT * FROM payment_attempt WHERE ticket_id = ? ORDER BY created_at, id', [$ticketId]) as $r) {
+        foreach (Db::rows($this->pdo, 'SELECT * FROM payment_attempt WHERE ticket_id = ? ORDER BY seq', [$ticketId]) as $r) {
             $out[] = self::attempt($r);
         }
 
