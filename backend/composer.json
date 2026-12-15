@@ -18,6 +18,7 @@
     "scripts": {
         "test": "phpunit --configuration phpunit.xml.dist --do-not-fail-on-empty-test-suite",
         "test:coverage": "XDEBUG_MODE=coverage phpunit --configuration phpunit.xml.dist --coverage-clover coverage.xml --do-not-fail-on-empty-test-suite",
+        "coverage:check": ["@test:coverage", "php bin/check-coverage.php coverage.xml src/Domain 80"],
         "analyse": "phpstan analyse --configuration phpstan.neon --memory-limit=512M",
         "lint": "php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.php",
         "start": "php -S localhost:8080 -t public"

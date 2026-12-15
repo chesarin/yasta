@@ -149,9 +149,9 @@ description: "Task list for coffee shop CoDi tickets and daily close"
 
 **Purpose**: Shared checks across the stories
 
-- [ ] T054 [P] Run backend and frontend checks with no live Pey calls in `.github/workflows/ci.yml`
-- [ ] T055 Align the command names in `specs/001-codi-ticket-payments/quickstart.md` with the scripts in `backend/composer.json` and `frontend/package.json`
-- [ ] T056 Fail CI below 80% line coverage of `backend/src/Domain` in `.github/workflows/ci.yml` and `backend/composer.json`
+- [X] T054 [P] Run backend and frontend checks with no live Pey calls in `.github/workflows/ci.yml`
+- [X] T055 Align the command names in `specs/001-codi-ticket-payments/quickstart.md` with the scripts in `backend/composer.json` and `frontend/package.json`
+- [X] T056 Fail CI below 80% line coverage of `backend/src/Domain` in `.github/workflows/ci.yml` and `backend/composer.json`
 
 ---
 

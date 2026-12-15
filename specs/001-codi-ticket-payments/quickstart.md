@@ -1,9 +1,7 @@
 # Quickstart: Coffee Shop CoDi Tickets and Daily Close
 
-Validation guide for the implementation phase. This repository does not
-contain the PHP API or the React app yet. `/speckit-tasks` and
-`/speckit-implement` create them. The commands below are the bar those
-tasks must meet.
+Validation guide for the PHP API (`backend/`) and the React counter
+(`frontend/`). The commands below are the same ones CI runs.
 
 Related detail:
 
@@ -24,7 +22,7 @@ Related detail:
 
 ## Setup
 
-From the repository root, once the app exists:
+From the repository root:
 
 ```text
 supabase start
@@ -50,9 +48,15 @@ The counter is Spanish. Open the sell screen on a tablet-width browser.
 
 ## Automated checks
 
+The Postgres tests need `TEST_DATABASE_URL` pointing at a throwaway database
+(for example `postgres://postgres:pw@127.0.0.1:54329/postgres`). They DROP and
+recreate schema `public` there. Without it they are skipped. Coverage needs
+pcov or Xdebug. CI runs the same commands from `.github/workflows/ci.yml`.
+
 ```text
 backend: composer test
 backend: composer test:coverage
+backend: composer coverage:check   (full suite, then fails below 80% line coverage of src/Domain)
 backend: composer analyse
 backend: composer lint
 frontend: npm test
