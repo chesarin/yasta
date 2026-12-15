@@ -1,0 +1,35 @@
+# PHP
+/backend/vendor/
+/backend/.phpunit.cache/
+/backend/coverage.xml
+/backend/.php-cs-fixer.cache
+/backend/.phpstan-cache/
+/backend/composer.phar
+vendor/
+*.log
+*.cache
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+
+# Secrets. Examples stay tracked.
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+.claude/*
+!.claude/commands/
+.mcp.json
+CLAUDE.local.md

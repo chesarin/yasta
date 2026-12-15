@@ -1,0 +1,12 @@
+.git
+.github
+.specify
+.claude
+specs
+**/.env
+**/.env.*
+**/node_modules
+**/vendor
+**/dist
+**/*.log
+frontend/.vite

@@ -1,0 +1,17 @@
+# Claves y datos locales: NUNCA subir
+config.php
+.env
+*.local.php
+*.bak
+
+# Fotos subidas desde el panel
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
+
+# Sistema
+.DS_Store
+Thumbs.db
+node_modules/
+vendor/
+*.log
