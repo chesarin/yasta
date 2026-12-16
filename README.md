@@ -6,6 +6,16 @@ Tienda en línea completa para una cafetería (carta de 176 productos, recolecci
 
 📄 **Documentación completa (PDF):** [`docs/Documentacion-Logica-Cafe.pdf`](docs/Documentacion-Logica-Cafe.pdf) · fuente en [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md)
 
+## Equipo **5 chiles** 🌶️
+
+| Integrante |
+|---|
+| Kevin Uriel Domínguez Riquelme |
+| Pedro Rojas Reyes |
+| Oscar Pablo Morales Zuñiga |
+| Cesar Vargas |
+| Ema *(apellidos por confirmar)* |
+
 ## ¿Qué hay en este repositorio?
 
 | Carpeta | Qué es |

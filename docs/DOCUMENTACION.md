@@ -7,6 +7,9 @@ title: "Lógica Café · Documentación técnica"
 **Pedidos en línea con CoDi (API de pey) + caja y cierre de día con Yasta**
 Hackatón México 2026 · Demo: <https://logicacafe.liminalcoded.com>
 
+**Equipo: 5 chiles**
+Kevin Uriel Domínguez Riquelme · Pedro Rojas Reyes · Oscar Pablo Morales Zuñiga · Cesar Vargas · Ema *(apellidos por confirmar)*
+
 ---
 
 ## 1. Resumen
@@ -337,6 +340,7 @@ Ajustes de negocio (horarios, avisos, puntos de recolección, descuento, premios
 
 ## 12. Créditos y referencias
 
+- **Equipo 5 chiles:** Kevin Uriel Domínguez Riquelme, Pedro Rojas Reyes, Oscar Pablo Morales Zuñiga, Cesar Vargas y Ema (apellidos por confirmar).
 - pey — API CoDi: <https://docs.pey.mx> · Portal: <https://portal.pey.mx> · Hackatón: <https://hackatonmexico.com>
 - Yasta — <https://github.com/chesarin/yasta>
 - CoDi® — Banco de México
