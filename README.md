@@ -14,7 +14,7 @@ Tienda en línea completa para una cafetería (carta de 176 productos, recolecci
 | Pedro Rojas Reyes |
 | Oscar Pablo Morales Zuñiga |
 | Cesar Vargas |
-| Ema *(apellidos por confirmar)* |
+| Emmanuel Canto («Servilleta») |
 
 ## ¿Qué hay en este repositorio?
 
@@ -111,7 +111,7 @@ Sin llaves en el repositorio ni en el navegador · precios recalculados en el se
 
 ## Créditos
 
-- **Equipo 5 chiles:** Kevin Uriel Domínguez Riquelme, Pedro Rojas Reyes, Oscar Pablo Morales Zuñiga, Cesar Vargas y Ema *(apellidos por confirmar)*.
+- **Equipo 5 chiles:** Kevin Uriel Domínguez Riquelme, Pedro Rojas Reyes, Oscar Pablo Morales Zuñiga, Cesar Vargas y Emmanuel Canto («Servilleta»).
 - **Yasta** (caja y cierre del día): [chesarin/yasta](https://github.com/chesarin/yasta).
 - **Pagos:** [pey](https://docs.pey.mx) · CoDi® de Banco de México · Hackatón México 2026.
 - **Carta y colores de referencia:** carta pública de Lógica Café.
