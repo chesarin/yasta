@@ -2,7 +2,7 @@
 // - Páginas, estilos y scripts: SIEMPRE se piden al servidor primero (así nunca se ven versiones viejas);
 //   la copia guardada solo se usa si no hay internet.
 // - Imágenes: se muestran desde la copia guardada y se actualizan en segundo plano.
-const VERSION = 'tienda-v7';
+const VERSION = 'tienda-v8';
 const OFFLINE = 'offline.html';
 
 self.addEventListener('install', e => {

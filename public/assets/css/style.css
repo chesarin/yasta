@@ -703,3 +703,24 @@ address{font-style:normal}
 .codi-qr svg{width:100%;max-width:300px;height:auto;background:#fff;border-radius:12px}
 .codi-qr{transition:opacity .2s}
 .codi-steps{padding-left:18px}
+
+/* Carta en filas: el botón + va dentro de cada fila (anula el posicionamiento absoluto del diseño de tarjetas en móvil) */
+.mbuy .btn-add{position:static;right:auto;bottom:auto;margin:0;box-shadow:none;font-size:0}
+.mbuy .btn-add:disabled{font-size:.78rem}
+
+/* Carta en filas, versión móvil/responsiva: nombre a la izquierda; precio y botón + en una sola línea a la derecha */
+.mrow{content-visibility:auto;contain-intrinsic-size:auto 68px;align-items:center}
+.mbuy{flex-direction:row;align-items:center;gap:10px}
+.mbuy .price{font-size:1rem;padding:3px 10px}
+.mrow:has(.mthumb) .mbuy{flex-direction:column;align-items:flex-end;gap:6px}
+.btn-add-sm{flex:none}
+.btn-add-sm:active{transform:scale(.92)}
+@media (hover:none){.mrow{transition:none}.mrow:hover{box-shadow:0 2px 10px rgba(58,48,40,.05);border-color:var(--line)}}
+@media (max-width:420px){
+  .mrow{gap:10px;padding:11px 12px}
+  .mtext h4{font-size:1rem}
+  .mbuy{gap:8px}
+  .mbuy .price{font-size:.95rem;padding:2px 8px}
+  .btn-add-sm{width:40px;height:40px}
+}
+@media (min-width:761px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
