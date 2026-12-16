@@ -8,6 +8,9 @@ $order = order_by_token((string)($_GET['t'] ?? ''));
 if (!$order) { http_response_code(404); }
 
 if ($order && $order['payment_status'] !== 'approved') {
+    $order = order_codi_check($order); // pago por QR CoDi
+}
+if ($order && $order['payment_status'] !== 'approved') {
     // Al regresar de pey confirmamos el pago directamente con la API (no confiamos en la URL).
     if ($order['status'] === 'pendiente_pago' || $order['payment_status'] === 'pending') {
         foreach (mp_search_payments_for_order((int)$order['id']) as $p) {
@@ -20,6 +23,7 @@ if ($order && $order['payment_status'] !== 'approved') {
 $s = settings();
 $items = $order ? order_items((int)$order['id']) : [];
 $paid = $order && $order['payment_status'] === 'approved';
+$showQr = $order && !$paid && $order['status'] === 'pendiente_pago' && !empty($order['codi_qr_id']) && !empty($order['codi_qr_string']);
 $wa = preg_replace('/\D/', '', (string)$s['whatsapp']);
 $waFull = $wa ? (strlen($wa) === 10 ? '52' . $wa : $wa) : '';
 $names = [];
@@ -50,6 +54,9 @@ site_header('');
       <?php elseif ($order['status'] === 'cancelado'): ?>
         <h1><?= e(t('order_cancelled')) ?></h1>
         <p><?= e(t('order_cancelled_d')) ?></p>
+      <?php elseif ($showQr): ?>
+        <h1><?= e(t('qr_title')) ?></h1>
+        <p><?= e(t('qr_sub', ['total' => money($order['total'])])) ?></p>
       <?php elseif ($order['payment_status'] === 'pending'): ?>
         <h1><?= e(t('pay_processing')) ?></h1>
         <p><?= e(t('pay_processing_d')) ?></p>
@@ -61,6 +68,48 @@ site_header('');
         <?php endif; ?>
       <?php endif; ?>
     </div>
+
+    <?php if ($showQr): ?>
+      <section class="codi-pay center" id="codiPay" aria-live="polite">
+        <div id="codiQr" class="codi-qr"></div>
+        <p class="muted" id="codiState"><?= e(t('qr_wait')) ?></p>
+        <p><button type="button" class="btn btn-ghost" id="codiRenew" hidden><?= e(t('qr_renew')) ?></button></p>
+        <ol class="tiny codi-steps" style="text-align:left;max-width:360px;margin:8px auto">
+          <li><?= e(t('qr_step1')) ?></li><li><?= e(t('qr_step2')) ?></li><li><?= e(t('qr_step3')) ?></li>
+        </ol>
+      </section>
+      <script src="assets/js/qr.js"></script>
+      <script>
+      (function () {
+        var T = <?= json_encode($order['token']) ?>, qr = <?= json_encode($order['codi_qr_string']) ?>;
+        var exp = new Date(<?= json_encode(str_replace(' ', 'T', (string)$order['codi_expires_at'])) ?>).getTime();
+        var box = document.getElementById('codiQr'), st = document.getElementById('codiState'), btn = document.getElementById('codiRenew');
+        var MSG = <?= json_encode(['wait' => t('qr_wait'), 'expired' => t('qr_expired'), 'paid' => t('qr_paid')], JSON_UNESCAPED_UNICODE) ?>;
+        var done = false;
+        function draw() { window.makeQR(box, qr); box.style.opacity = 1; btn.hidden = true; st.textContent = MSG.wait; }
+        draw();
+        async function tick() {
+          if (done) return;
+          try {
+            var d = await (await fetch('api/pedido.php?a=status&t=' + T, { cache: 'no-store' })).json();
+            if (d.paid) { done = true; st.textContent = MSG.paid; location.reload(); return; }
+          } catch (e) {}
+          if (Date.now() > exp) { box.style.opacity = .15; st.textContent = MSG.expired; btn.hidden = false; }
+        }
+        btn.addEventListener('click', async function () {
+          btn.disabled = true;
+          try {
+            var d = await (await fetch('api/pedido.php?a=renew&t=' + T, { method: 'POST' })).json();
+            if (d.paid) { location.reload(); return; }
+            if (d.qr) { qr = d.qr; exp = new Date(d.expires_at.replace(' ', 'T')).getTime(); draw(); }
+            else { st.textContent = d.error || MSG.expired; }
+          } catch (e) { st.textContent = MSG.expired; }
+          btn.disabled = false;
+        });
+        setInterval(tick, 4000);
+      })();
+      </script>
+    <?php endif; ?>
 
     <?php if ($paid):
         // Premios después de la compra: sello en la tarjeta, regalos incluidos y contador del juego en cero

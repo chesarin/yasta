@@ -19,6 +19,9 @@ $addColumns = [
         'reward_mini' => "TINYINT(1) NOT NULL DEFAULT 0 AFTER reward_cookie",
         'discount_pct' => "DECIMAL(5,2) NOT NULL DEFAULT 0 AFTER reward_mini",
         'lang' => "CHAR(2) NOT NULL DEFAULT 'es' AFTER discount_pct",
+        'codi_qr_id' => "VARCHAR(40) NULL",
+        'codi_qr_string' => "TEXT NULL",
+        'codi_expires_at' => "DATETIME NULL",
     ],
     'bills' => [
         'codi_qr_id' => "VARCHAR(40) NULL AFTER pey_amount",

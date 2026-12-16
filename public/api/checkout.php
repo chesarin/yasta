@@ -119,6 +119,15 @@ try {
 }
 
 $order = q('SELECT * FROM orders WHERE id = ?', [$orderId])->fetch();
+
+// Se genera el QR CoDi y se muestra en nuestra página (sin pedir teléfono). Si pey no lo da, se usa el link de pago.
+try {
+    order_codi_qr($order);
+    json_out(['redirect' => base_url('pedido.php?t=' . $token), 'order' => order_code($orderId)]);
+} catch (Throwable $e) {
+    app_log('checkout: QR CoDi no disponible, se usa el link de pago: ' . $e->getMessage());
+}
+
 try {
     $pref = mp_create_preference($order, $items);
 } catch (Throwable $e) {

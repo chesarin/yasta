@@ -17,8 +17,13 @@ if ($type === 'codi.qr.payment_received') {
         $st = bill_codi_check($bill);
         app_log("Webhook pey QR=$qrId cuenta=" . $bill['id'] . " status=$st");
     }
+    $ord = (!$bill && $qrId !== '') ? q('SELECT * FROM orders WHERE codi_qr_id = ?', [$qrId])->fetch() : false;
+    if ($ord) {
+        $ord = order_codi_check($ord);
+        app_log("Webhook pey QR=$qrId pedido=" . $ord['id'] . ' pago=' . $ord['payment_status']);
+    }
     http_response_code(200);
-    echo $bill ? 'ok' : 'unknown qr';
+    echo ($bill || $ord) ? 'ok' : 'unknown qr';
     exit;
 }
 

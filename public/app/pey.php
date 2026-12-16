@@ -157,3 +157,31 @@ function pey_codi_qr_paid(string $qrId): ?array
     }
     return ['paid' => round($paid, 2), 'tx' => $tx];
 }
+
+/** QR CoDi del pedido en línea; reutiliza el vigente (no vencido) para no cobrar dos veces el mismo pedido. */
+function order_codi_qr(array $order, bool $renew = false): array
+{
+    if (!$renew && !empty($order['codi_qr_id']) && !empty($order['codi_qr_string']) && !empty($order['codi_expires_at'])
+        && strtotime((string)$order['codi_expires_at']) > time() + 15) {
+        return ['id' => $order['codi_qr_id'], 'qr' => $order['codi_qr_string'], 'expires_at' => $order['codi_expires_at']];
+    }
+    $qr = pey_create_codi_qr((float)$order['total'], 'Lógica Café pedido ' . order_code((int)$order['id']), str_pad((string)$order['id'], 7, '0', STR_PAD_LEFT), ['order_id' => (string)$order['id'], 'store' => 'logica-cafe']);
+    $exp = date('Y-m-d H:i:s', time() + 600);
+    q('UPDATE orders SET codi_qr_id = ?, codi_qr_string = ?, codi_expires_at = ?, updated_at = ? WHERE id = ?', [$qr['id'], $qr['qr'], $exp, now_str(), $order['id']]);
+    return ['id' => $qr['id'], 'qr' => $qr['qr'], 'expires_at' => $exp];
+}
+
+/** Consulta a pey si el QR del pedido ya se pagó y, si es así, marca el pedido como pagado. Devuelve el pedido actualizado. */
+function order_codi_check(array $order): array
+{
+    if ($order['payment_status'] === 'approved' || empty($order['codi_qr_id'])) { return $order; }
+    $r = pey_codi_qr_paid((string)$order['codi_qr_id']);
+    if ($r && $r['paid'] > 0) {
+        $updated = apply_mp_payment([
+            'external_reference' => (string)$order['id'], 'status' => 'approved', 'transaction_amount' => $r['paid'],
+            'currency_id' => 'MXN', 'id' => $r['tx'] ?: (string)$order['codi_qr_id'], 'status_detail' => 'codi',
+        ]);
+        return $updated ?? $order;
+    }
+    return $order;
+}

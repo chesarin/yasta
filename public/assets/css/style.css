@@ -697,3 +697,9 @@ address{font-style:normal}
   .mrow{padding:12px 14px}
   .mthumb{width:60px;height:60px}
 }
+
+/* Pago por QR CoDi en la página del pedido */
+.codi-pay{margin:18px 0;padding:18px;border:1px solid var(--line,#e8dcc8);border-radius:16px;background:#fff}
+.codi-qr svg{width:100%;max-width:300px;height:auto;background:#fff;border-radius:12px}
+.codi-qr{transition:opacity .2s}
+.codi-steps{padding-left:18px}
