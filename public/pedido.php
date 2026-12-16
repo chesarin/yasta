@@ -57,6 +57,7 @@ site_header('');
       <?php elseif ($showQr): ?>
         <h1><?= e(t('qr_title')) ?></h1>
         <p><?= e(t('qr_sub', ['total' => money($order['total'])])) ?></p>
+        <?php if (cfg('codi_test_amount')): ?><p class="notice"><?= e(t('test_mode', ['a' => money(codi_charge((float)$order['total']))])) ?></p><?php endif; ?>
       <?php elseif ($order['payment_status'] === 'pending'): ?>
         <h1><?= e(t('pay_processing')) ?></h1>
         <p><?= e(t('pay_processing_d')) ?></p>

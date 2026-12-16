@@ -24,11 +24,22 @@ function pey_return_base(): string
     return rtrim((string)(cfg('pey')['public_base_url'] ?? 'https://logicacafe.liminalcoded.com'), '/');
 }
 
+/**
+ * Monto que realmente se cobra en pey. En el hackatón todos los pagos CoDi de prueba son de $0.01:
+ * con 'codi_test_amount' en config.php se cobra ese monto, pero el pedido/cuenta conserva su total real.
+ * Sin esa clave (producción) se cobra el total.
+ */
+function codi_charge(float $total): float
+{
+    $t = cfg('codi_test_amount');
+    return ($t !== null && (float)$t > 0) ? round((float)$t, 2) : round($total, 2);
+}
+
 /** Crea el link de pago CoDi de un pedido. Devuelve ['id' => ULID, 'init_point' => url]. */
 function mp_create_preference(array $order, array $items): array
 {
-    $amount = round((float)$order['total'], 2);
-    if ($amount <= 0) { throw new RuntimeException('El total del pedido es 0.'); }
+    if ((float)$order['total'] <= 0) { throw new RuntimeException('El total del pedido es 0.'); }
+    $amount = codi_charge((float)$order['total']);
     $status = pey_return_base() . '/pedido.php?t=' . $order['token'];
     $body = [
         'amount' => $amount,
@@ -79,7 +90,8 @@ function pey_link_to_payment(array $order, array $link): ?array
     return [
         'external_reference' => (string)$order['id'],
         'status' => $map[$st],
-        'transaction_amount' => $paid,
+        // En modo de pruebas ($0.01) un pago completo equivale al total del pedido.
+        'transaction_amount' => ($paid > 0 && $paid + 0.005 >= codi_charge((float)$order['total'])) ? max($paid, (float)$order['total']) : $paid,
         'currency_id' => 'MXN',
         'id' => $firstTx ?: (string)($link['id'] ?? ''),
         'status_detail' => $method,
@@ -165,7 +177,7 @@ function order_codi_qr(array $order, bool $renew = false): array
         && strtotime((string)$order['codi_expires_at']) > time() + 15) {
         return ['id' => $order['codi_qr_id'], 'qr' => $order['codi_qr_string'], 'expires_at' => $order['codi_expires_at']];
     }
-    $qr = pey_create_codi_qr((float)$order['total'], 'Lógica Café pedido ' . order_code((int)$order['id']), str_pad((string)$order['id'], 7, '0', STR_PAD_LEFT), ['order_id' => (string)$order['id'], 'store' => 'logica-cafe']);
+    $qr = pey_create_codi_qr(codi_charge((float)$order['total']), 'Lógica Café pedido ' . order_code((int)$order['id']), str_pad((string)$order['id'], 7, '0', STR_PAD_LEFT), ['order_id' => (string)$order['id'], 'store' => 'logica-cafe']);
     $exp = date('Y-m-d H:i:s', time() + 600);
     q('UPDATE orders SET codi_qr_id = ?, codi_qr_string = ?, codi_expires_at = ?, updated_at = ? WHERE id = ?', [$qr['id'], $qr['qr'], $exp, now_str(), $order['id']]);
     return ['id' => $qr['id'], 'qr' => $qr['qr'], 'expires_at' => $exp];
@@ -177,8 +189,10 @@ function order_codi_check(array $order): array
     if ($order['payment_status'] === 'approved' || empty($order['codi_qr_id'])) { return $order; }
     $r = pey_codi_qr_paid((string)$order['codi_qr_id']);
     if ($r && $r['paid'] > 0) {
+        $enough = $r['paid'] + 0.005 >= codi_charge((float)$order['total']);
         $updated = apply_mp_payment([
-            'external_reference' => (string)$order['id'], 'status' => 'approved', 'transaction_amount' => $r['paid'],
+            'external_reference' => (string)$order['id'], 'status' => 'approved',
+            'transaction_amount' => $enough ? max($r['paid'], (float)$order['total']) : $r['paid'],
             'currency_id' => 'MXN', 'id' => $r['tx'] ?: (string)$order['codi_qr_id'], 'status_detail' => 'codi',
         ]);
         return $updated ?? $order;

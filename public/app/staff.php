@@ -229,11 +229,12 @@ function bill_codi_link(array $bill, string $returnUrl): array
 {
     $total = round((float)$bill['total'], 2);
     if ($total <= 0) { throw new RuntimeException('La cuenta está en $0.00.'); }
-    if (!empty($bill['pey_link_id']) && !empty($bill['pey_url']) && abs((float)$bill['pey_amount'] - $total) < 0.005) {
+    $charge = codi_charge($total);
+    if (!empty($bill['pey_link_id']) && !empty($bill['pey_url']) && abs((float)$bill['pey_amount'] - $charge) < 0.005) {
         return ['id' => $bill['pey_link_id'], 'url' => $bill['pey_url']];
     }
     $res = http_json('POST', PEY_API . '/payment-link/create', pey_headers(['Content-Type: application/json']), [
-        'amount' => $total, 'successUrl' => $returnUrl . (str_contains($returnUrl, '?') ? '&' : '?') . 'pey=ok', 'backUrl' => $returnUrl,
+        'amount' => $charge, 'successUrl' => $returnUrl . (str_contains($returnUrl, '?') ? '&' : '?') . 'pey=ok', 'backUrl' => $returnUrl,
         'hasTip' => false, 'clientReferenceId' => 'MESA-' . $bill['id'],
         'metadata' => ['bill_id' => (string)$bill['id'], 'store' => 'logica-cafe', 'kind' => 'mesa'],
     ]);
@@ -241,7 +242,7 @@ function bill_codi_link(array $bill, string $returnUrl): array
         app_log('pey cuenta mesa falló (' . $res['code'] . '): ' . substr((string)$res['raw'], 0, 600));
         throw new RuntimeException('No se pudo crear el cobro CoDi. Inténtalo de nuevo.');
     }
-    q('UPDATE bills SET pey_link_id = ?, pey_url = ?, pey_amount = ? WHERE id = ?', [$res['data']['id'], $res['data']['url'], $total, $bill['id']]);
+    q('UPDATE bills SET pey_link_id = ?, pey_url = ?, pey_amount = ? WHERE id = ?', [$res['data']['id'], $res['data']['url'], $charge, $bill['id']]);
     return ['id' => (string)$res['data']['id'], 'url' => (string)$res['data']['url']];
 }
 
@@ -250,13 +251,14 @@ function bill_codi_qr(array $bill, string $tableLabel): array
 {
     $total = round((float)$bill['total'], 2);
     if ($total <= 0) { throw new RuntimeException('La cuenta está en $0.00.'); }
-    if (!empty($bill['codi_qr_id']) && !empty($bill['codi_qr_string']) && abs((float)$bill['codi_amount'] - $total) < 0.005
+    $charge = codi_charge($total);
+    if (!empty($bill['codi_qr_id']) && !empty($bill['codi_qr_string']) && abs((float)$bill['codi_amount'] - $charge) < 0.005
         && !empty($bill['codi_expires_at']) && strtotime((string)$bill['codi_expires_at']) > time() + 20) {
         return ['id' => $bill['codi_qr_id'], 'qr' => $bill['codi_qr_string'], 'expires_at' => $bill['codi_expires_at']];
     }
-    $qr = pey_create_codi_qr($total, 'Lógica Café ' . $tableLabel, str_pad((string)$bill['id'], 7, '0', STR_PAD_LEFT), ['bill_id' => (string)$bill['id'], 'store' => 'logica-cafe']);
+    $qr = pey_create_codi_qr($charge, 'Lógica Café ' . $tableLabel, str_pad((string)$bill['id'], 7, '0', STR_PAD_LEFT), ['bill_id' => (string)$bill['id'], 'store' => 'logica-cafe']);
     $exp = date('Y-m-d H:i:s', time() + 600);
-    q('UPDATE bills SET codi_qr_id = ?, codi_qr_string = ?, codi_amount = ?, codi_expires_at = ? WHERE id = ?', [$qr['id'], $qr['qr'], $total, $exp, $bill['id']]);
+    q('UPDATE bills SET codi_qr_id = ?, codi_qr_string = ?, codi_amount = ?, codi_expires_at = ? WHERE id = ?', [$qr['id'], $qr['qr'], $charge, $exp, $bill['id']]);
     return ['id' => $qr['id'], 'qr' => $qr['qr'], 'expires_at' => $exp];
 }
 
@@ -269,7 +271,7 @@ function bill_codi_check(array $bill): string
         if ($r === null) { $state = 'UNKNOWN'; }
         elseif ($r['paid'] > 0) {
             if ($bill['status'] === 'abierta') {
-                if ($r['paid'] + 0.01 >= (float)$bill['codi_amount'] && abs((float)$bill['codi_amount'] - (float)$bill['total']) < 0.005) {
+                if ($r['paid'] + 0.01 >= (float)$bill['codi_amount'] && abs((float)$bill['codi_amount'] - codi_charge((float)$bill['total'])) < 0.005) {
                     bill_close((int)$bill['id'], 'codi', null);
                 } else {
                     app_log("Cuenta {$bill['id']}: pago QR {$r['paid']} no cuadra con total {$bill['total']}");
@@ -285,7 +287,7 @@ function bill_codi_check(array $bill): string
     if ($st === 'PAID' && $bill['status'] === 'abierta') {
         $paid = 0.0;
         foreach ((array)($link['transactions'] ?? []) as $tx) { $paid += (float)($tx['amountBreakdown']['base'] ?? $tx['amount'] ?? 0); }
-        if ($paid + 0.01 >= (float)$bill['pey_amount'] && abs((float)$bill['pey_amount'] - (float)$bill['total']) < 0.005) {
+        if ($paid + 0.01 >= (float)$bill['pey_amount'] && abs((float)$bill['pey_amount'] - codi_charge((float)$bill['total'])) < 0.005) {
             bill_close((int)$bill['id'], 'codi', null);
         } else {
             app_log("Cuenta {$bill['id']}: pago $paid no cuadra con total {$bill['total']}");

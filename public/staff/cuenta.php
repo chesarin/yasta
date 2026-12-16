@@ -38,6 +38,7 @@ staff_head('Cuenta · ' . $d['table']['label'], $u, 'mesero');
   <div id="codiBox" class="qrbox" hidden>
     <p><strong>Pídele al cliente que escanee este QR con la app de su banco (CoDi)</strong></p>
     <div id="codiQr"></div>
+    <?php if (cfg('codi_test_amount')): ?><p class="notice">🧪 Modo de pruebas: el cobro CoDi es de <?= money(codi_charge((float)$d['total'])) ?> (la cuenta sigue en <?= money($d['total']) ?>).</p><?php endif; ?>
     <p class="muted" id="codiState">Esperando el pago…</p>
   </div>
   <p id="billMsg" class="notice err" hidden></p>

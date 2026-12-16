@@ -43,6 +43,8 @@ return [
     // Cuentas de PRUEBA del modo restaurante (mesero/cocina/admin con contraseñas públicas en el README).
     // true solo en demos o desarrollo; en un negocio real déjalo en false y crea cuentas en /staff/personal.php.
     'demo_accounts' => true,
+    // Hackatón: todo cobro CoDi se hace por este monto (pruebas). Quita la línea en producción para cobrar el total real.
+    'codi_test_amount' => 0.01,
 
     'app_secret' => 'CAMBIA-ESTO-POR-UN-TEXTO-ALEATORIO-LARGO',
 

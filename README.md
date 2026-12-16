@@ -92,6 +92,7 @@ Para probar el cobro en local, agrega en `config.php`:
 | `admin_emails` | Correos de Google con acceso a `/admin` |
 | `app_secret` | Texto aleatorio largo para firmar sesiones |
 | `demo_accounts` | `true` crea las cuentas de prueba del modo restaurante (solo demos); `false` en producción |
+| `codi_test_amount` | Hackatón: todo cobro CoDi (pedidos en línea y cuentas de mesa) se hace por este monto, p. ej. `0.01`; el pedido conserva su total real. Quita la clave en producción para cobrar el total |
 
 `config.php` está en `.gitignore`: **nunca se sube**. Plantilla: [`config.example.php`](config.example.php).
 

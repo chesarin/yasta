@@ -307,6 +307,7 @@ const I18N = [
     'order_cancelled_d' => ['Este pedido fue cancelado. Si crees que es un error, escríbenos.', 'This order was cancelled. If you think this is a mistake, message us.'],
     'pay_processing' => ['Tu pago está en proceso', 'Your payment is processing'],
     'pay_processing_d' => ['En cuanto pey confirme tu pago CoDi, tu pedido quedará apartado. Si ya pagaste, actualiza esta página en unos segundos.', 'As soon as pey confirms your CoDi payment, your order will be reserved. If you already paid, refresh this page in a few seconds.'],
+    'test_mode' => ['🧪 Modo de pruebas del hackatón: este pago CoDi se cobra solo por {a}.', '🧪 Hackathon test mode: this CoDi payment is charged only {a}.'],
     'qr_title' => ['Escanea el QR para pagar con CoDi', 'Scan the QR to pay with CoDi'],
     'qr_sub' => ['Total a pagar: {total}', 'Total to pay: {total}'],
     'qr_wait' => ['Esperando tu pago… esta pantalla se actualiza sola.', 'Waiting for your payment… this page updates by itself.'],
