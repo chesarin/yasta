@@ -63,6 +63,12 @@ label.f input:focus,.in:focus{outline:0;border-color:var(--gold);box-shadow:0 0 
 .prow b{display:block;font-size:.98rem}
 .prow small{color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .prow .pr{margin-left:auto;font-weight:800;color:var(--accent);white-space:nowrap}
+.prow .pt{flex:1;min-width:0}
+.prow .plus{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--brown);font:800 1.5rem/1 Nunito,sans-serif}
+.prow .plus i{font:800 1rem Nunito,sans-serif;font-style:normal}
+.cartbar{position:fixed;left:10px;right:10px;bottom:10px;z-index:40;display:none;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:16px;padding:14px 18px;background:var(--brown);color:#fff;font:700 .95rem Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.cartbar b{color:var(--gold2)}
+.cartbar span:last-child{color:var(--gold2);white-space:nowrap}
 .cart{position:sticky;top:76px}
 .cart h3{margin-top:0}
 .cl{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -111,7 +117,7 @@ table.simple th{background:var(--brown);color:var(--gold2);text-align:left;paddi
 table.simple td{padding:10px;border-top:1px solid var(--line)}
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--brown);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;z-index:60;box-shadow:0 8px 28px rgba(0,0,0,.25)}
-@media (max-width:900px){.take{grid-template-columns:1fr}.cart{position:static}.board{grid-template-columns:1fr}.plist{grid-template-columns:1fr}.st-who{display:none}.st-top{flex-wrap:wrap}}
+@media (max-width:900px){.cartbar:not([hidden]){display:flex}body.has-cartbar{padding-bottom:84px}body.has-cartbar .toast{bottom:92px}.take{grid-template-columns:1fr}.cart{position:static}.board{grid-template-columns:1fr}.plist{grid-template-columns:1fr}.st-who{display:none}.st-top{flex-wrap:wrap}}
 /* impresión (comanda y cuenta, papel de 80 mm) */
 .ticket{display:none}
 @media print{

@@ -29,7 +29,7 @@ staff_head($mesa['label'], $u, 'mesero');
   </section>
   <aside class="card cart">
     <h3>Comanda · <?= e($mesa['label']) ?></h3>
-    <div id="cartLines"><p class="muted">Aún no hay productos. Toca los de la izquierda.</p></div>
+    <div id="cartLines"><p class="muted">Aún no hay productos. Toca el + de cada producto para agregarlo.</p></div>
     <div class="sum"><span>Total</span><span id="cartTotal">$0.00</span></div>
     <label class="f">Nota para cocina (opcional)<textarea id="cartNotes" rows="2" maxlength="300" placeholder="Ej. sin cebolla, para llevar…"></textarea></label>
     <button class="btn gold" id="send" style="width:100%" disabled>Enviar a cocina</button>

@@ -85,6 +85,13 @@
     let gi = 0, ci = 0;
     const lines = [];
     const short = c => c.replace(/^Sin café · /, '');
+    const qtyOf = id => lines.filter(l => l.id === id).reduce((n, l) => n + l.qty, 0);
+
+    // Barra fija inferior (móvil): muestra cuántos llevas y lleva a la comanda para enviarla.
+    const bar = document.createElement('button');
+    bar.type = 'button'; bar.className = 'cartbar'; bar.hidden = true;
+    bar.addEventListener('click', () => $('.cart').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    document.body.appendChild(bar);
 
     function renderTabs() {
       $('#gtabs').innerHTML = groups.map((g, i) => `<button class="tab ${i === gi ? 'on' : ''}" data-g="${i}">${esc(g[0])}</button>`).join('');
@@ -97,22 +104,28 @@
       if (q.length >= 2) { const w = q.split(/\s+/); items = P.filter(p => w.every(x => (p.name + ' ' + p.desc).toLowerCase().includes(x))); }
       else items = P.filter(p => p.cat === groups[gi][1][ci]);
       $('#plist').innerHTML = items.length ? items.map(p => `<button class="prow" data-id="${p.id}" ${p.sold_out ? 'disabled' : ''}>
-        <span><b>${esc(p.name)}</b><small>${esc(p.options.length ? p.options.join(' · ') : p.desc)}</small></span><span class="pr">${p.sold_out ? 'Agotado' : money(p.price)}</span></button>`).join('')
+        <span class="pt"><b>${esc(p.name)}</b><small>${esc(p.options.length ? p.options.join(' · ') : p.desc)}</small></span><span class="pr">${p.sold_out ? 'Agotado' : money(p.price)}</span>${p.sold_out ? '' : `<span class="plus" aria-hidden="true">${qtyOf(p.id) ? '<i>' + qtyOf(p.id) + '</i>' : '+'}</span>`}</button>`).join('')
         : '<p class="muted">No encontramos productos.</p>';
     }
     function renderCart() {
       const el = $('#cartLines');
-      if (!lines.length) el.innerHTML = '<p class="muted">Aún no hay productos. Toca los de la izquierda.</p>';
+      if (!lines.length) el.innerHTML = '<p class="muted">Aún no hay productos. Toca el + de cada producto para agregarlo.</p>';
       else el.innerHTML = lines.map((l, i) => `<div class="cl"><div class="nm">${esc(l.name)}<small>${esc([l.option, l.note].filter(Boolean).join(' · '))}</small></div>
         <div class="qty"><button data-q="-1" data-i="${i}" aria-label="Menos">−</button><b>${l.qty}</b><button data-q="1" data-i="${i}" aria-label="Más">+</button></div></div>`).join('');
       const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
       $('#cartTotal').textContent = money(total);
       $('#send').disabled = !lines.length;
+      const n = lines.reduce((s, l) => s + l.qty, 0);
+      bar.hidden = !n;
+      bar.innerHTML = `<span>🛒 ${n} producto${n === 1 ? '' : 's'} · <b>${money(total)}</b></span><span>Ver comanda y enviar ›</span>`;
+      document.body.classList.toggle('has-cartbar', n > 0);
+      if ($('#plist')) renderList();
     }
     function add(p, option, note) {
       const f = lines.find(l => l.id === p.id && l.option === option && l.note === note);
       if (f) f.qty++; else lines.push({ id: p.id, name: p.name, price: p.price, qty: 1, option, note });
       renderCart();
+      toast('✔ ' + p.name + ' agregado');
     }
     function ask(p) { // elegir sabor / nota
       const m = document.createElement('div');
