@@ -68,6 +68,18 @@ switch ($a) {
         }
         json_out(['ok' => true, 'url' => $link['url']]);
 
+    case 'codi_qr': // QR CoDi real (lo escanea la app del banco)
+        require_staff(['mesero'], true);
+        $b = q("SELECT * FROM bills WHERE id = ? AND status = 'abierta'", [(int)($in['bill'] ?? 0)])->fetch();
+        if (!$b) { json_out(['error' => 'La cuenta ya está cerrada.'], 409); }
+        $t = table_by_id((int)$b['table_id']);
+        try {
+            $r = bill_codi_qr($b, (string)$t['label']);
+        } catch (RuntimeException $e) {
+            json_out(['error' => $e->getMessage()], 502);
+        }
+        json_out(['ok' => true, 'qr' => $r['qr'], 'expires_at' => $r['expires_at'], 'total' => (float)$b['total']]);
+
     case 'codi_status': // el mesero consulta si ya pagaron
         require_staff(['mesero'], true);
         $b = q('SELECT * FROM bills WHERE id = ?', [(int)($in['bill'] ?? 0)])->fetch();

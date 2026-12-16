@@ -114,3 +114,46 @@ function pey_valid_signature(string $rawBody): bool
     }
     return false;
 }
+
+
+/** Crea un QR CoDi (formato Banxico) por un monto exacto. Devuelve ['id' => codiQrId, 'qr' => qrString]. */
+function pey_create_codi_qr(float $amount, string $concept, string $numRef, array $metadata = []): array
+{
+    $body = [
+        'amount' => round($amount, 2),
+        'concept' => mb_substr($concept, 0, 40),
+        'expiration' => 600,          // 10 minutos (pey acepta 0 o >= 360)
+        'numRef' => $numRef,          // 1 a 7 dígitos
+        'generateImage' => false,     // el QR se dibuja en el navegador a partir de qrString
+        'metadata' => $metadata,
+    ];
+    $res = http_json('POST', PEY_API . '/codi/qr', pey_headers(['Content-Type: application/json']), $body);
+    if ($res['code'] < 200 || $res['code'] >= 300 || empty($res['data']['id']) || empty($res['data']['qrString'])) {
+        app_log('pey codi/qr falló (' . $res['code'] . '): ' . substr((string)$res['raw'], 0, 500) . ' ' . $res['error']);
+        throw new RuntimeException('No se pudo crear el QR CoDi. Inténtalo de nuevo.');
+    }
+    return ['id' => (string)$res['data']['id'], 'qr' => (string)$res['data']['qrString']];
+}
+
+/** Pagos CoDi de un QR. null si pey no responde; ['paid' => pesos pagados, 'tx' => transactionId]. */
+function pey_codi_qr_paid(string $qrId): ?array
+{
+    if (!preg_match('/^[0-9A-Za-z]{4,40}$/', $qrId)) { return null; }
+    $res = http_json('GET', PEY_API . '/transaction/codi/qr/' . $qrId, pey_headers());
+    if ($res['code'] !== 200 || !is_array($res['data'])) {
+        app_log("pey consulta QR $qrId falló ({$res['code']}): " . substr((string)$res['raw'], 0, 300));
+        return null;
+    }
+    $paid = 0.0;
+    $tx = '';
+    foreach ((array)($res['data']['items'] ?? []) as $it) {
+        if (strtoupper((string)($it['status'] ?? '')) !== 'PAID') { continue; }
+        if (isset($it['paymentMethod']) && strtoupper((string)$it['paymentMethod']) !== 'CODI') { continue; }
+        if (isset($it['currency']) && strtoupper((string)$it['currency']) !== 'MXN') { continue; }
+        $bd = (array)($it['amountBreakdown'] ?? []);
+        if ((float)($bd['fee'] ?? 0) > 0 || (float)($bd['tip'] ?? 0) > 0) { continue; } // no cuadra con la cuenta
+        $paid += (float)($bd['base'] ?? $it['amount'] ?? 0);
+        $tx = $tx ?: (string)($it['id'] ?? $it['transactionId'] ?? '');
+    }
+    return ['paid' => round($paid, 2), 'tx' => $tx];
+}

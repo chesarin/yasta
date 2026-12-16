@@ -30,7 +30,7 @@ Tienda en línea completa para una cafetería (carta de 176 productos, recolecci
 
 Para operar un local normal, además de los pedidos en línea:
 
-- **Meseros** (app instalable): mapa de mesas, toma de pedidos por mesa, cuenta e **impresión de la cuenta**, cobro en efectivo/tarjeta o con **CoDi** (QR del link de pey).
+- **Meseros** (app instalable): mapa de mesas, toma de pedidos por mesa, cuenta e **impresión de la cuenta**, cobro en efectivo/tarjeta o con **CoDi** (QR CoDi real de pey).
 - **Cocina**: comandas en **modo pantalla** (Nuevas → En preparación → Listas, con cronómetro y sonido) o **impresas** en papel de 80 mm.
 - **QR por mesa**: el cliente escanea, pide a cocina desde su celular, **pide la cuenta** y paga con CoDi.
 - **Admin**: imprime los QR de las mesas y crea cuentas del personal.

@@ -74,6 +74,8 @@ Check "el anti-spam rechaza bots (400)" ($honeypot -eq "400")
 $b = Api $jm $cm "x" @{}
 $bill = curl.exe -s -b $jm "$Base/staff/api.php?a=bill&mesa=$($mesa.id)" | ConvertFrom-Json
 Check "la cuenta suma ambas comandas" ($bill.total -eq $st.total -and $bill.asked -eq $true)
+$qr = Api $jm $cm "codi_qr" @{ bill = $bill.bill_id }
+if ($qr.ok -eq $true) { Check "se crea un QR CoDi real (formato Banxico)" ($qr.qr -match '^\{"TYP":20') } else { "  OMITIDO QR CoDi (sin salida TLS a pey desde este entorno): " + $qr.error }
 $link = Api $jm $cm "codi_link" @{ bill = $bill.bill_id }
 if ($link.ok -eq $true) { Check "se crea el link de cobro CoDi en pey" ($link.url -match "mipey") } else { "  OMITIDO se crea el link CoDi (sin salida TLS a pey desde este entorno): " + $link.error }
 $paid = Api $jm $cm "pay_manual" @{ bill = $bill.bill_id; method = "efectivo" }

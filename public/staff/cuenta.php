@@ -30,14 +30,14 @@ staff_head('Cuenta · ' . $d['table']['label'], $u, 'mesero');
   <p class="muted">Comandas: <?= implode(' · ', array_map(fn($c) => '#' . $c['id'] . ' ' . e(COMANDA_LABEL[$c['status']] ?? $c['status']), $d['comandas'])) ?></p>
   <div class="pay-actions">
     <button class="btn ghost" onclick="window.print()">🖨️ Imprimir cuenta</button>
-    <button class="btn gold" id="payCodi">💳 Cobrar con CoDi (pey)</button>
+    <button class="btn gold" id="payCodi">📲 Cobrar con QR CoDi</button>
+    <button class="btn ghost" id="payLink">🔗 Link de pago (tarjeta / celular)</button>
     <button class="btn green" data-pay="efectivo">💵 Pagó en efectivo</button>
     <button class="btn green" data-pay="tarjeta">💳 Pagó con tarjeta</button>
   </div>
   <div id="codiBox" class="qrbox" hidden>
-    <p><strong>Pídele al cliente que escanee con la app de su banco (CoDi)</strong></p>
+    <p><strong>Pídele al cliente que escanee este QR con la app de su banco (CoDi)</strong></p>
     <div id="codiQr"></div>
-    <p><a id="codiUrl" href="#" target="_blank" rel="noopener">Abrir link de pago</a></p>
     <p class="muted" id="codiState">Esperando el pago…</p>
   </div>
   <p id="billMsg" class="notice err" hidden></p>

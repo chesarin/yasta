@@ -245,12 +245,42 @@ function bill_codi_link(array $bill, string $returnUrl): array
     return ['id' => (string)$res['data']['id'], 'url' => (string)$res['data']['url']];
 }
 
-/** Consulta a pey y cierra la cuenta si el link ya está pagado. Devuelve el estado del link. */
+/** QR CoDi real por el total actual de la cuenta; reutiliza el vigente si el total no cambió. */
+function bill_codi_qr(array $bill, string $tableLabel): array
+{
+    $total = round((float)$bill['total'], 2);
+    if ($total <= 0) { throw new RuntimeException('La cuenta está en $0.00.'); }
+    if (!empty($bill['codi_qr_id']) && !empty($bill['codi_qr_string']) && abs((float)$bill['codi_amount'] - $total) < 0.005
+        && !empty($bill['codi_expires_at']) && strtotime((string)$bill['codi_expires_at']) > time() + 20) {
+        return ['id' => $bill['codi_qr_id'], 'qr' => $bill['codi_qr_string'], 'expires_at' => $bill['codi_expires_at']];
+    }
+    $qr = pey_create_codi_qr($total, 'Lógica Café ' . $tableLabel, str_pad((string)$bill['id'], 7, '0', STR_PAD_LEFT), ['bill_id' => (string)$bill['id'], 'store' => 'logica-cafe']);
+    $exp = date('Y-m-d H:i:s', time() + 600);
+    q('UPDATE bills SET codi_qr_id = ?, codi_qr_string = ?, codi_amount = ?, codi_expires_at = ? WHERE id = ?', [$qr['id'], $qr['qr'], $total, $exp, $bill['id']]);
+    return ['id' => $qr['id'], 'qr' => $qr['qr'], 'expires_at' => $exp];
+}
+
+/** Consulta a pey (QR CoDi y/o link de pago) y cierra la cuenta si ya está pagada. Devuelve el estado. */
 function bill_codi_check(array $bill): string
 {
-    if (empty($bill['pey_link_id'])) { return 'NONE'; }
+    $state = 'NONE';
+    if (!empty($bill['codi_qr_id'])) {
+        $r = pey_codi_qr_paid((string)$bill['codi_qr_id']);
+        if ($r === null) { $state = 'UNKNOWN'; }
+        elseif ($r['paid'] > 0) {
+            if ($bill['status'] === 'abierta') {
+                if ($r['paid'] + 0.01 >= (float)$bill['codi_amount'] && abs((float)$bill['codi_amount'] - (float)$bill['total']) < 0.005) {
+                    bill_close((int)$bill['id'], 'codi', null);
+                } else {
+                    app_log("Cuenta {$bill['id']}: pago QR {$r['paid']} no cuadra con total {$bill['total']}");
+                }
+            }
+            return 'PAID';
+        } else { $state = 'PENDING'; }
+    }
+    if (empty($bill['pey_link_id'])) { return $state; }
     $link = pey_get_link((string)$bill['pey_link_id']);
-    if (!$link) { return 'UNKNOWN'; }
+    if (!$link) { return $state === 'NONE' ? 'UNKNOWN' : $state; }
     $st = strtoupper((string)($link['status'] ?? ''));
     if ($st === 'PAID' && $bill['status'] === 'abierta') {
         $paid = 0.0;

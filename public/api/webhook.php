@@ -9,6 +9,19 @@ $body = json_decode($raw, true) ?: [];
 $type = (string)($body['type'] ?? '');
 $linkId = (string)($body['paymentLinkId'] ?? '');
 
+// Pago de un QR CoDi (cuentas de mesa): se identifica por codiQrId y se confirma consultando a pey.
+if ($type === 'codi.qr.payment_received') {
+    $qrId = (string)($body['codiQrId'] ?? '');
+    $bill = $qrId !== '' ? q('SELECT * FROM bills WHERE codi_qr_id = ?', [$qrId])->fetch() : false;
+    if ($bill) {
+        $st = bill_codi_check($bill);
+        app_log("Webhook pey QR=$qrId cuenta=" . $bill['id'] . " status=$st");
+    }
+    http_response_code(200);
+    echo $bill ? 'ok' : 'unknown qr';
+    exit;
+}
+
 if ($type !== 'payment_link.status_updated' || $linkId === '') {
     http_response_code(200);
     echo 'ignored';

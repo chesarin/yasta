@@ -13,7 +13,7 @@ $a = (string)($_GET['a'] ?? 'status');
 switch ($a) {
     case 'status':
         $b = open_bill($tid, false);
-        if ($b && !empty($b['pey_link_id'])) { bill_codi_check($b); $b = open_bill($tid, false); }
+        if ($b && (!empty($b['pey_link_id']) || !empty($b['codi_qr_id']))) { bill_codi_check($b); $b = open_bill($tid, false); }
         $paid = false;
         if (!$b) { // ¿se acaba de pagar la cuenta de esta mesa?
             $paid = (bool)q("SELECT 1 FROM bills WHERE table_id = ? AND status = 'pagada' AND paid_at > ?", [$tid, date('Y-m-d H:i:s', time() - 1800)])->fetchColumn();

@@ -172,11 +172,19 @@
     $('#payCodi').addEventListener('click', async () => {
       msg.hidden = true;
       try {
-        const d = await api('codi_link', { bill: billId });
-        $('#codiBox').hidden = false; $('#codiUrl').href = d.url;
-        if (window.makeQR) window.makeQR($('#codiQr'), d.url);
+        const d = await api('codi_qr', { bill: billId });
+        $('#codiBox').hidden = false;
+        if (window.makeQR) window.makeQR($('#codiQr'), d.qr);
+        const exp = new Date(d.expires_at.replace(' ', 'T'));
+        $('#codiState').textContent = 'Esperando el pago… el QR vence a las ' + exp.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
         poll();
       } catch (e) { fail(e); }
+    });
+    // Alternativa: link de pago (tarjeta o CoDi desde el celular del cliente)
+    const alt = $('#payLink');
+    if (alt) alt.addEventListener('click', async () => {
+      msg.hidden = true;
+      try { const d = await api('codi_link', { bill: billId }); window.open(d.url, '_blank', 'noopener'); poll(); } catch (e) { fail(e); }
     });
   }
 

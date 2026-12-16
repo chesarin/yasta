@@ -20,6 +20,12 @@ $addColumns = [
         'discount_pct' => "DECIMAL(5,2) NOT NULL DEFAULT 0 AFTER reward_mini",
         'lang' => "CHAR(2) NOT NULL DEFAULT 'es' AFTER discount_pct",
     ],
+    'bills' => [
+        'codi_qr_id' => "VARCHAR(40) NULL AFTER pey_amount",
+        'codi_qr_string' => "TEXT NULL AFTER codi_qr_id",
+        'codi_amount' => "DECIMAL(10,2) NULL AFTER codi_qr_string",
+        'codi_expires_at' => "DATETIME NULL AFTER codi_amount",
+    ],
     'products' => [
         'name_en' => "VARCHAR(120) NOT NULL DEFAULT '' AFTER description",
         'description_en' => "TEXT NULL AFTER name_en",

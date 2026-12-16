@@ -2302,7 +2302,7 @@ window.makeQR = function (el, text) {
   var qr = qrcode(0, 'M');
   qr.addData(text);
   qr.make();
-  el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true });
 };
 document.querySelectorAll('.qr[data-url]').forEach(function (el) { window.makeQR(el, el.dataset.url); });
 
