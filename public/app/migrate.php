@@ -63,4 +63,25 @@ if ((int)q('SELECT COUNT(*) FROM recipes')->fetchColumn() === 0) {
     ]);
     echo "Receta de ejemplo cargada.\n";
 }
+
+// ---- Restaurante: mesas y cuentas de personal de PRUEBA (solo si config 'demo_accounts' => true) ----
+if ((int)q('SELECT COUNT(*) FROM dining_tables')->fetchColumn() === 0) {
+    for ($i = 1; $i <= 8; $i++) {
+        q('INSERT INTO dining_tables (label, token, sort_order) VALUES (?,?,?)', ["Mesa $i", bin2hex(random_bytes(8)), $i * 10]);
+    }
+    echo "8 mesas creadas.\n";
+}
+if (cfg('demo_accounts', false)) {
+    $demo = [
+        ['Mesero de prueba', 'mesero@logicacafe.test', 'Mesero2026!', 'mesero'],
+        ['Cocina de prueba', 'cocina@logicacafe.test', 'Cocina2026!', 'cocina'],
+        ['Admin de prueba', 'admin@logicacafe.test', 'Admin2026!', 'admin'],
+    ];
+    foreach ($demo as [$n, $m, $pw, $r]) {
+        if (!(int)q('SELECT COUNT(*) FROM staff WHERE email = ?', [$m])->fetchColumn()) {
+            q('INSERT INTO staff (name, email, pass_hash, role, is_demo, created_at) VALUES (?,?,?,?,1,?)', [$n, $m, password_hash($pw, PASSWORD_DEFAULT), $r, $now]);
+            echo "Cuenta de prueba creada: $m\n";
+        }
+    }
+}
 echo "Migración terminada.\n";

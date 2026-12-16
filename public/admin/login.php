@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
-require dirname(__DIR__) . '/app/auth.php';
+require_once dirname(__DIR__) . '/app/auth.php';
 
 if (admin_user()) { header('Location: index.php'); exit; }
 

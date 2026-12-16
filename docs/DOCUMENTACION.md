@@ -56,6 +56,7 @@ Principios comunes a ambos módulos: **la llave de pey vive solo en el servidor*
 - **Cuentas con Google**: historial de pedidos (pendientes/completados), borrar pedidos sin pagar, tarjeta de cliente frecuente.
 - **Minijuegos** (Atrapa, Saltarín, Volador, Rally): suman puntos canjeables por una galletita de cortesía; el servidor valida cada puntaje.
 - **Panel `/admin`**: pedidos, productos (con fotos), horarios y días cerrados, datos de la tienda, recetario.
+- **Modo restaurante** (sección 3.6): meseros con pedidos por mesa, cocina con comandas en pantalla e impresión, QR por mesa y cuenta cobrable con CoDi; app instalable para el personal y cuentas de prueba.
 - **Extras**: PWA instalable, español/inglés, SEO (datos estructurados `CafeOrCoffeeShop`, menú y FAQ, sitemap, robots).
 
 ### 3.2 Estructura de carpetas
@@ -66,6 +67,8 @@ public/                      ← se sube a public_html
   pedido.php                 estado del pedido / retorno de pey
   cuenta.php  juego.php  terminos.php  sitemap.php  robots.php
   admin/                     panel (pedidos, productos, horarios, tienda)
+  staff/                     modo restaurante: login, mesas, tomar pedido, cuenta, cocina, QR, personal
+  mesa.php                   página que abre el QR de cada mesa (cliente)
   api/                       checkout.php · webhook.php · slots.php · cuenta.php · juego.php
   app/                       núcleo PHP (protegido por .htaccess)
     bootstrap.php            carga config, redirección de dominio, requiere módulos
@@ -91,6 +94,7 @@ yasta/                       módulo de caja (sección 5)
 | `order_items` | Renglones con nombre y precio **congelados** al momento del pedido |
 | `game_scores` | Puntos de juego por cuenta de Google |
 | `recipes`, `login_attempts` | Recetario interno y control de intentos de acceso |
+| `staff`, `dining_tables`, `bills`, `comandas`, `comanda_items` | Modo restaurante: personal, mesas con token de QR, cuenta por mesa, comandas y sus renglones |
 
 > Los nombres `mp_*` son herencia de la plantilla original; hoy guardan datos de pey.
 
@@ -105,6 +109,68 @@ yasta/                       módulo de caja (sección 5)
 ### 3.5 Carta y reglas de negocio
 
 La carta se importó de la carta pública de Lógica Café con `tools/parse_menu.py` (categorías, tamaños, sabores y etiquetas *Nuevo/Favorito/Temporada*). Los precios incluyen IVA. Ajustes por defecto: recolección el mismo día, 30 min de preparación, franjas de 15 min, hasta 6 pedidos por franja, horario 8:00–21:00 (editable en `/admin`), sin descuento en línea.
+
+### 3.6 Modo restaurante: mesas, meseros y cocina
+
+Además de los pedidos en línea, la tienda sirve para operar **un local normal**: los meseros toman pedidos por mesa desde un celular o tablet, la cocina recibe **comandas** en pantalla o impresas, y cada mesa tiene un **código QR** para que el cliente pida por su cuenta. Todo vive en `public/staff/` (personal), `public/mesa.php` (cliente) y `public/app/staff.php` (lógica).
+
+**Roles** (cuentas con correo y contraseña, guardadas con `password_hash`):
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Mesero** | Ver el mapa de mesas, tomar pedidos por mesa, enviar comandas a cocina, ver/imprimir la cuenta y cobrarla (efectivo, tarjeta o **CoDi**) |
+| **Cocina** | Ver comandas nuevas, pasarlas a *en preparación* → *lista*, imprimirlas o mostrarlas en **modo pantalla** |
+| **Admin** | Todo lo anterior, además de **QR de mesas** (imprimir, agregar y desactivar mesas) y **Personal** (crear cuentas, desactivar, cambiar contraseñas) |
+
+**Flujo de una mesa**
+
+```
+Cliente escanea el QR ─► mesa.php ─┐
+                                    ├─► comanda "nueva" ─► COCINA (pantalla / impresora)
+Mesero toma el pedido ─► tomar.php ─┘        │ Empezar → ¡Lista! → Entregada
+                                             ▼
+                           cuenta de la mesa (suma todas las comandas)
+                                             ▼
+        Imprimir cuenta · Pagó en efectivo/tarjeta · Cobrar con CoDi (QR del link de pey)
+```
+
+**Pantallas**
+
+| Pantalla | Ruta | Para qué |
+|---|---|---|
+| Acceso | `/staff/login.php` | Correo y contraseña; límite de intentos por IP |
+| Mesas | `/staff/mesero.php` | Mapa de mesas (libre/ocupada, pedidos listos, cuenta solicitada); se actualiza sola cada 5 s |
+| Tomar pedido | `/staff/tomar.php?mesa=ID` | Carta con pestañas y buscador, sabores y notas, comanda y total |
+| Cuenta | `/staff/cuenta.php?mesa=ID` | Detalle, **impresión de cuenta (80 mm)**, cobro en efectivo/tarjeta o con CoDi (QR + espera del pago) |
+| Cocina | `/staff/cocina.php` | Tres columnas (Nuevas, En preparación, Listas), cronómetro por comanda (rojo después de 10 min), sonido de aviso, **modo pantalla completa** e **impresión** |
+| Comanda impresa | `/staff/imprimir.php?c=ID` | Ticket para impresora térmica de 80 mm (sirve en cualquier impresora) |
+| QR de mesas | `/staff/mesas.php` (admin) | Hoja imprimible con un QR por mesa |
+| Personal | `/staff/personal.php` (admin) | Alta y baja de cuentas |
+| Pedido del cliente | `/mesa.php?t=TOKEN` | El cliente ve la carta, pide a cocina, sigue el estado, **pide la cuenta** y paga con CoDi |
+
+**Impresión de comandas.** La comanda se imprime desde el navegador con CSS de papel de 80 mm. Para que salga **sin ventana de confirmación** en el equipo de cocina, abre Chrome/Edge con `--kiosk-printing` y activa *“Imprimir comandas nuevas automáticamente”* en la pantalla de cocina. Sin eso, cada comanda se imprime con el botón 🖨️ o se muestra en pantalla.
+
+**App instalable para los meseros.** `/staff/` es una PWA con su propio manifiesto (`/staff/manifest.webmanifest`): en Android/Chrome aparece el botón **“Instalar app”** (o menú ⋮ → *Instalar app*); en iPhone, *Compartir → Agregar a inicio*. Se abre a pantalla completa, sin barra del navegador.
+
+**QR por mesa.** Cada mesa tiene un token secreto de 16 caracteres hexadecimales; el QR apunta a `https://DOMINIO/mesa.php?t=TOKEN`. La página del cliente limita el abuso (máx. 4 comandas por minuto por mesa y 40 por cuenta, además de un campo trampa anti-bots) y **no permite marcar nada como pagado**.
+
+**Cobro de la cuenta con CoDi.** El total de la cuenta se envía a pey con `POST /payment-link/create` (`clientReferenceId = MESA-<id>`); la pantalla muestra el **QR del link de pago** para que el cliente escanee con la app de su banco. El pago se confirma consultando `GET /payment-link/{id}` (cada 4 s en la pantalla del mesero, cada 6 s en la del cliente) y también con el webhook `payment_link.status_updated`, que ahora distingue pedidos en línea y cuentas de mesa. Si el total cambia (se agregan comandas), se genera un link nuevo.
+
+**Base de datos.** Cinco tablas nuevas: `staff`, `dining_tables`, `bills` (cuenta por mesa), `comandas` y `comanda_items`. Los precios y nombres se **congelan** en la comanda al enviarla.
+
+**API (JSON).** Personal (`/staff/api.php?a=…`, sesión + cabecera `X-CSRF` en acciones que escriben): `kitchen`, `tables`, `bill`, `create_comanda`, `set_status`, `pay_manual`, `codi_link`, `codi_status`. Cliente (`/api/mesa.php?t=TOKEN&a=…`): `status`, `order`, `ask_bill`, `pay_codi`.
+
+**Cuentas de prueba** (solo cuando `demo_accounts` es `true` en `config.php`; son **datos ficticios**):
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Mesero | `mesero@logicacafe.test` | `Mesero2026!` |
+| Cocina | `cocina@logicacafe.test` | `Cocina2026!` |
+| Admin | `admin@logicacafe.test` | `Admin2026!` |
+
+Con ellas cualquiera puede probar el flujo completo en la demo o en local. **En un negocio real pon `'demo_accounts' => false`, borra las cuentas de prueba y crea las tuyas en `/staff/personal.php`.** Las cuentas de la demo pública solo permiten operar comandas y cuentas de ejemplo; no dan acceso al panel de pedidos en línea (`/admin`, que usa Google).
+
+**Pruebas automáticas.** `tools/test_restaurant.ps1` ejecuta el flujo completo (acceso y permisos por rol, comanda del mesero, avance en cocina, impresión, pedido por QR, anti-spam, cuenta y cierre) contra local o contra el sitio publicado: `powershell -File tools/test_restaurant.ps1 -Base https://TU-DOMINIO`.
 
 ## 4. Integración con pey (CoDi)
 
@@ -336,12 +402,14 @@ Ajustes de negocio (horarios, avisos, puntos de recolección, descuento, premios
 
 **Componentes previos (declarados):** base de la tienda (PHP/MySQL: carrito, horarios, panel, cuentas con Google, tarjeta de cliente frecuente, minijuegos) proveniente de una plantilla propia del equipo; **Yasta** (código previo del equipo, incluido sin modificar).
 
-**Construido durante el hackatón:** integración con pey/CoDi (`pey.php`, checkout, webhook, reconciliación y verificación de firma), adaptación completa a Lógica Café (marca, carta de 176 productos, recolección el mismo día, carta con pestañas y buscador), seed de Yasta con la carta, despliegue en producción y esta documentación.
+**Construido durante el hackatón:** integración con pey/CoDi (`pey.php`, checkout, webhook, reconciliación y verificación de firma), adaptación completa a Lógica Café (marca, carta de 176 productos, recolección el mismo día, carta con pestañas y buscador), **modo restaurante** (meseros, cocina con impresión, QR por mesa, cuentas con cobro CoDi, app instalable, cuentas de prueba), seed de Yasta con la carta, despliegue en producción y esta documentación.
 
 ## 12. Créditos y referencias
 
+- **Apoyo técnico y hosting: [liminalcoded.com](https://liminalcoded.com).**
 - **Equipo 5 chiles:** Kevin Uriel Domínguez Riquelme, Pedro Rojas Reyes, Oscar Pablo Morales Zuñiga, Cesar Vargas y Emmanuel Canto («Servilleta»).
 - pey — API CoDi: <https://docs.pey.mx> · Portal: <https://portal.pey.mx> · Hackatón: <https://hackatonmexico.com>
 - Yasta — <https://github.com/chesarin/yasta>
 - CoDi® — Banco de México
 - Carta y colores de referencia: carta pública de Lógica Café
+- **liminalcoded.com** — apoyo técnico y alojamiento de la demo (<https://liminalcoded.com>). ¡Gracias!

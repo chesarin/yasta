@@ -170,7 +170,7 @@ function site_footer(string $active, bool $isHome = false): void
     </p>
     <p class="footer-links"><a href="terminos.php"><?= e(t('terms')) ?></a> · <a href="terminos.php#privacidad"><?= e(t('privacy')) ?></a> · <a href="<?= e(lang_url(lang() === 'en' ? 'es' : 'en')) ?>"><?= e(t('lang_switch')) ?></a></p>
     <p><button class="btn btn-ghost sm js-install" hidden>📲 <?= e(t('install_btn')) ?></button></p>
-    <p class="tiny">© <?= date('Y') ?> <?= e($s['store_name']) ?>. <?= e(t('footer_made')) ?></p>
+    <p class="tiny">© <?= date('Y') ?> <?= e($s['store_name']) ?>. <?= e(t('footer_made')) ?> · Con apoyo técnico de <a href="https://liminalcoded.com" target="_blank" rel="noopener">liminalcoded.com</a></p>
   </div>
 </footer>
 

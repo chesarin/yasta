@@ -14,6 +14,8 @@ Disallow: /app/
 Disallow: /pedido.php
 Disallow: /cuenta.php
 Disallow: /mis-pedidos.php
+Disallow: /staff/
+Disallow: /mesa.php
 
 Sitemap: <?= base_url('sitemap.xml') ?>
 

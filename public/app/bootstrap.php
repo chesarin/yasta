@@ -53,3 +53,4 @@ require __DIR__ . '/pey.php';
 require __DIR__ . '/customer.php';
 require __DIR__ . '/i18n.php';
 require __DIR__ . '/loyalty.php';
+require __DIR__ . '/staff.php';

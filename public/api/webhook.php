@@ -19,6 +19,16 @@ if (!pey_valid_signature($raw)) {
     app_log("Webhook pey sin firma válida para el link $linkId (se verifica directo con la API)");
 }
 
+// ¿Es el cobro de la cuenta de una mesa (modo restaurante)?
+$bill = q('SELECT * FROM bills WHERE pey_link_id = ?', [$linkId])->fetch();
+if ($bill) {
+    $st = bill_codi_check($bill);
+    app_log("Webhook pey link=$linkId cuenta=" . $bill['id'] . " status=$st");
+    http_response_code(200);
+    echo 'ok';
+    exit;
+}
+
 $order = q('SELECT * FROM orders WHERE mp_preference_id = ?', [$linkId])->fetch();
 if (!$order) {
     http_response_code(200);

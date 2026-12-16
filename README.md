@@ -26,6 +26,25 @@ Tienda en línea completa para una cafetería (carta de 176 productos, recolecci
 | [`docker/`](docker) | Entorno local (PHP 8.2 + MySQL 8). |
 | [`docs/`](docs) | Documentación técnica completa (Markdown y PDF). |
 
+## 🍽️ Modo restaurante (meseros, cocina y QR por mesa)
+
+Para operar un local normal, además de los pedidos en línea:
+
+- **Meseros** (app instalable): mapa de mesas, toma de pedidos por mesa, cuenta e **impresión de la cuenta**, cobro en efectivo/tarjeta o con **CoDi** (QR del link de pey).
+- **Cocina**: comandas en **modo pantalla** (Nuevas → En preparación → Listas, con cronómetro y sonido) o **impresas** en papel de 80 mm.
+- **QR por mesa**: el cliente escanea, pide a cocina desde su celular, **pide la cuenta** y paga con CoDi.
+- **Admin**: imprime los QR de las mesas y crea cuentas del personal.
+
+Entra en **`/staff/`** (demo: <https://logicacafe.liminalcoded.com/staff/login.php>) con estas **cuentas de prueba ficticias** (`'demo_accounts' => true`):
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Mesero | `mesero@logicacafe.test` | `Mesero2026!` |
+| Cocina | `cocina@logicacafe.test` | `Cocina2026!` |
+| Admin | `admin@logicacafe.test` | `Admin2026!` |
+
+> En un negocio real pon `'demo_accounts' => false` y crea tus cuentas en `/staff/personal.php`. Prueba completa automática: `powershell -File tools/test_restaurant.ps1`. Detalle en la [documentación §3.6](docs/DOCUMENTACION.md#36-modo-restaurante-mesas-meseros-y-cocina).
+
 ## Cómo se cobra con pey (CoDi)
 
 ```
@@ -72,6 +91,7 @@ Para probar el cobro en local, agrega en `config.php`:
 | `google_client_id` | ID de cliente OAuth (Web) para el inicio de sesión |
 | `admin_emails` | Correos de Google con acceso a `/admin` |
 | `app_secret` | Texto aleatorio largo para firmar sesiones |
+| `demo_accounts` | `true` crea las cuentas de prueba del modo restaurante (solo demos); `false` en producción |
 
 `config.php` está en `.gitignore`: **nunca se sube**. Plantilla: [`config.example.php`](config.example.php).
 
@@ -112,6 +132,7 @@ Sin llaves en el repositorio ni en el navegador · precios recalculados en el se
 ## Créditos
 
 - **Equipo 5 chiles:** Kevin Uriel Domínguez Riquelme, Pedro Rojas Reyes, Oscar Pablo Morales Zuñiga, Cesar Vargas y Emmanuel Canto («Servilleta»).
+- **Apoyo técnico y hosting de la demo: [liminalcoded.com](https://liminalcoded.com)** 🙌
 - **Yasta** (caja y cierre del día): [chesarin/yasta](https://github.com/chesarin/yasta).
 - **Pagos:** [pey](https://docs.pey.mx) · CoDi® de Banco de México · Hackatón México 2026.
 - **Carta y colores de referencia:** carta pública de Lógica Café.

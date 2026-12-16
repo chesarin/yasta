@@ -40,6 +40,10 @@ return [
     'admin_emails' => ['tu-correo@gmail.com'],
 
     // Texto aleatorio largo para firmar sesiones (cámbialo). Genera uno con: php -r "echo bin2hex(random_bytes(32));"
+    // Cuentas de PRUEBA del modo restaurante (mesero/cocina/admin con contraseñas públicas en el README).
+    // true solo en demos o desarrollo; en un negocio real déjalo en false y crea cuentas en /staff/personal.php.
+    'demo_accounts' => true,
+
     'app_secret' => 'CAMBIA-ESTO-POR-UN-TEXTO-ALEATORIO-LARGO',
 
     // (Opcional) Acceso al panel con usuario y contraseña (además de Google). Desactivado por defecto.
