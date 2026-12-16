@@ -95,18 +95,20 @@ site_header('');
             var d = await (await fetch('api/pedido.php?a=status&t=' + T, { cache: 'no-store' })).json();
             if (d.paid) { done = true; st.textContent = MSG.paid; location.reload(); return; }
           } catch (e) {}
-          if (Date.now() > exp) { box.style.opacity = .15; st.textContent = MSG.expired; btn.hidden = false; }
+          if (Date.now() > exp - 10000 && !renewing) { renew(); }
         }
-        btn.addEventListener('click', async function () {
-          btn.disabled = true;
+        var renewing = false;
+        async function renew() {
+          renewing = true; btn.disabled = true;
           try {
             var d = await (await fetch('api/pedido.php?a=renew&t=' + T, { method: 'POST' })).json();
             if (d.paid) { location.reload(); return; }
             if (d.qr) { qr = d.qr; exp = new Date(d.expires_at.replace(' ', 'T')).getTime(); draw(); }
             else { st.textContent = d.error || MSG.expired; }
           } catch (e) { st.textContent = MSG.expired; }
-          btn.disabled = false;
-        });
+          btn.disabled = false; renewing = false;
+        }
+        btn.addEventListener('click', renew);
         setInterval(tick, 4000);
       })();
       </script>

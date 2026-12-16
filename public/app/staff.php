@@ -257,7 +257,7 @@ function bill_codi_qr(array $bill, string $tableLabel): array
         return ['id' => $bill['codi_qr_id'], 'qr' => $bill['codi_qr_string'], 'expires_at' => $bill['codi_expires_at']];
     }
     $qr = pey_create_codi_qr($charge, 'Lógica Café ' . $tableLabel, str_pad((string)$bill['id'], 7, '0', STR_PAD_LEFT), ['bill_id' => (string)$bill['id'], 'store' => 'logica-cafe']);
-    $exp = date('Y-m-d H:i:s', time() + 600);
+    $exp = date('Y-m-d H:i:s', time() + codi_qr_ttl());
     q('UPDATE bills SET codi_qr_id = ?, codi_qr_string = ?, codi_amount = ?, codi_expires_at = ? WHERE id = ?', [$qr['id'], $qr['qr'], $charge, $exp, $bill['id']]);
     return ['id' => $qr['id'], 'qr' => $qr['qr'], 'expires_at' => $exp];
 }

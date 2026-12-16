@@ -29,6 +29,11 @@ function pey_return_base(): string
  * con 'codi_test_amount' en config.php se cobra ese monto, pero el pedido/cuenta conserva su total real.
  * Sin esa clave (producción) se cobra el total.
  */
+function codi_qr_ttl(): int
+{
+    return max(360, (int)cfg('codi_qr_ttl', 3600)); // 1 hora por defecto
+}
+
 function codi_charge(float $total): float
 {
     $t = cfg('codi_test_amount');
@@ -134,7 +139,7 @@ function pey_create_codi_qr(float $amount, string $concept, string $numRef, arra
     $body = [
         'amount' => round($amount, 2),
         'concept' => mb_substr($concept, 0, 40),
-        'expiration' => 600,          // 10 minutos (pey acepta 0 o >= 360)
+        'expiration' => codi_qr_ttl(), // segundos de vigencia (pey acepta 0 o >= 360)
         'numRef' => $numRef,          // 1 a 7 dígitos
         'generateImage' => false,     // el QR se dibuja en el navegador a partir de qrString
         'metadata' => $metadata,
@@ -178,7 +183,7 @@ function order_codi_qr(array $order, bool $renew = false): array
         return ['id' => $order['codi_qr_id'], 'qr' => $order['codi_qr_string'], 'expires_at' => $order['codi_expires_at']];
     }
     $qr = pey_create_codi_qr(codi_charge((float)$order['total']), 'Lógica Café pedido ' . order_code((int)$order['id']), str_pad((string)$order['id'], 7, '0', STR_PAD_LEFT), ['order_id' => (string)$order['id'], 'store' => 'logica-cafe']);
-    $exp = date('Y-m-d H:i:s', time() + 600);
+    $exp = date('Y-m-d H:i:s', time() + codi_qr_ttl());
     q('UPDATE orders SET codi_qr_id = ?, codi_qr_string = ?, codi_expires_at = ?, updated_at = ? WHERE id = ?', [$qr['id'], $qr['qr'], $exp, now_str(), $order['id']]);
     return ['id' => $qr['id'], 'qr' => $qr['qr'], 'expires_at' => $exp];
 }

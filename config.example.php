@@ -45,6 +45,8 @@ return [
     'demo_accounts' => true,
     // Hackatón: todo cobro CoDi se hace por este monto (pruebas). Quita la línea en producción para cobrar el total real.
     'codi_test_amount' => 0.01,
+    // Vigencia de los QR CoDi en segundos (mínimo 360; por defecto 3600 = 1 hora).
+    'codi_qr_ttl' => 3600,
 
     'app_secret' => 'CAMBIA-ESTO-POR-UN-TEXTO-ALEATORIO-LARGO',
 
