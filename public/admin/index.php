@@ -136,7 +136,7 @@ admin_header('Pedidos', 'index');
         </header>
         <div class="who">
           <strong><?= e($o['customer_name']) ?></strong>
-          <a href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode($msg) ?>" target="_blank" rel="noopener">WhatsApp <?= e($o['customer_phone']) ?></a>
+          <?php if ($o['customer_phone'] !== ''): ?><a href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode($msg) ?>" target="_blank" rel="noopener">WhatsApp <?= e($o['customer_phone']) ?></a><?php endif; ?>
           <span class="muted"><?= e($o['customer_email']) ?></span>
         </div>
         <?php if ($o['reward_cookie'] || $o['reward_mini']):

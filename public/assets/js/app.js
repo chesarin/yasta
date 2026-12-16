@@ -318,7 +318,7 @@
     if (!fd.pickup_date || !fd.pickup_time) problems.push(T('err_slot'));
     if (fd.delivery_point === '__otro__' && (fd.delivery_details || '').trim().length < 4) problems.push(T('err_point_other'));
     if ((fd.name || '').trim().length < 2) problems.push(T('err_name'));
-    if (phone.length !== 10) problems.push(T('err_phone'));
+    if (phone.length && phone.length !== 10) problems.push(T('err_phone'));
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fd.email || '')) problems.push(T('err_email'));
     if (problems.length) { err.innerHTML = problems.map(esc).join('<br>'); err.hidden = false; err.scrollIntoView({ block: 'nearest' }); return; }
 

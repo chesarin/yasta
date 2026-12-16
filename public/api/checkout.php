@@ -26,7 +26,7 @@ if ($me) { $email = $me['email']; }
 
 $errors = [];
 if (mb_strlen($name) < 2) { $errors[] = t('err_name'); }
-if (strlen($phone) !== 10) { $errors[] = t('err_phone'); }
+if ($phone !== '' && strlen($phone) !== 10) { $errors[] = t('err_phone'); }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { $errors[] = t('err_email'); }
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^\d{2}:\d{2}$/', $time)) { $errors[] = t('err_slot'); }
 

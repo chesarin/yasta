@@ -368,7 +368,7 @@ site_header('home', true);
         <div id="gSignIn"><div id="gBtn"></div><small><?= e(t('google_optional')) ?></small></div>
       </div>
       <label class="field"><span><?= e(t('name')) ?></span><input name="name" autocomplete="name" required maxlength="120"></label>
-      <label class="field"><span><?= e(t('phone')) ?></span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="14"></label>
+      <label class="field"><span><?= e(t('phone')) ?></span><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14"></label>
       <label class="field"><span><?= e(t('email')) ?></span><input name="email" type="email" autocomplete="email" required maxlength="160"></label>
       <label class="field"><span><?= e(t('notes')) ?></span><textarea name="notes" rows="2" maxlength="500"></textarea></label>
       <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
