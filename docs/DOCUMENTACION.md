@@ -172,6 +172,8 @@ Con ellas cualquiera puede probar el flujo completo en la demo o en local. **En 
 
 **Pruebas automáticas.** `tools/test_restaurant.ps1` ejecuta el flujo completo (acceso y permisos por rol, comanda del mesero, avance en cocina, impresión, pedido por QR, anti-spam, cuenta y cierre) contra local o contra el sitio publicado: `powershell -File tools/test_restaurant.ps1 -Base https://TU-DOMINIO`.
 
+**Pedidos en línea con QR CoDi.** El checkout también usa el QR CoDi real: al confirmar se crea el pedido, se pide a pey el QR (`POST /codi/qr`, 10 min de vigencia) y el cliente lo ve **en `pedido.php`**, sin pasar por la página de pey ni capturar teléfono. La página consulta `api/pedido.php?a=status` cada 4 s; el pedido se marca pagado cuando pey lo confirma (también con el webhook `codi.qr.payment_received`) y, si el QR vence, el botón «Generar nuevo QR» crea otro. Si pey no pudiera generar el QR, el checkout usa el link de pago como respaldo.
+
 ## 4. Integración con pey (CoDi)
 
 Documentación oficial: <https://docs.pey.mx> · Base: `https://api.pey.mx` · Autenticación: `Authorization: Bearer <api_key>`.
