@@ -109,6 +109,13 @@ yasta/backend/db/seed-logica-cafe.sql → carga la carta de Lógica Café (176 p
 
 Sin llaves en el repositorio ni en el navegador · precios recalculados en el servidor · consultas preparadas · CSRF y anti-spam en formularios · `app/` y `uploads/` bloqueados · pago confirmado solo tras consultar a pey. Si compartiste alguna credencial en chats, **rótala** antes de publicar.
 
+## Créditos
+
+- **Equipo 5 chiles:** Kevin Uriel Domínguez Riquelme, Pedro Rojas Reyes, Oscar Pablo Morales Zuñiga, Cesar Vargas y Ema *(apellidos por confirmar)*.
+- **Yasta** (caja y cierre del día): [chesarin/yasta](https://github.com/chesarin/yasta).
+- **Pagos:** [pey](https://docs.pey.mx) · CoDi® de Banco de México · Hackatón México 2026.
+- **Carta y colores de referencia:** carta pública de Lógica Café.
+
 ## Licencia
 
 Código de la tienda bajo licencia **MIT** ([`LICENSE`](LICENSE)): puedes usarlo, modificarlo y distribuirlo en tu proyecto. `yasta/` conserva la autoría y licencia de su repositorio original.
